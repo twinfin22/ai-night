@@ -1,0 +1,43 @@
+---
+interface Props {
+  current?: 'tutorials' | 'about' | 'contact';
+}
+const { current } = Astro.props;
+const links = [
+  { id: 'tutorials', href: '/tutorials/', label: '튜토리얼' },
+  { id: 'about', href: '/about/', label: 'AI 야학 소개' },
+  { id: 'contact', href: '/contact/', label: '문의하기' },
+];
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="/" class="site-header__brand" aria-label="AI 야학 홈">
+      <img src="/favicon.svg" alt="" width="34" height="34" />
+      <span>AI 야학</span>
+    </a>
+    <nav aria-label="주 메뉴">
+      {links.map((link) => (
+        <a href={link.href} aria-current={current === link.id ? 'page' : undefined}>{link.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--hairline); background: rgba(14, 15, 18, .94); backdrop-filter: blur(14px); }
+  .site-header__inner { max-width: 1200px; margin: auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .site-header__brand { display: inline-flex; align-items: center; gap: 9px; color: var(--cream); text-decoration: none; font-weight: 900; font-size: 22px; white-space: nowrap; }
+  .site-header__brand img { width: 34px; height: 34px; border-radius: 8px; }
+  nav { display: flex; align-items: center; gap: 30px; }
+  nav a { color: var(--ink-soft); font-size: 15px; text-decoration: none; white-space: nowrap; padding: 8px 0; }
+  nav a:hover, nav a[aria-current='page'] { color: var(--amber); }
+  nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 7px; }
+  a:focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; border-radius: 2px; }
+  @media (max-width: 560px) {
+    .site-header__inner { flex-wrap: wrap; gap: 8px; padding: 12px 20px 8px; }
+    .site-header__brand { font-size: 20px; }
+    nav { width: 100%; justify-content: space-between; gap: 12px; }
+    nav a { font-size: 14px; }
+  }
+</style>

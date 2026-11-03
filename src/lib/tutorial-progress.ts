@@ -131,3 +131,46 @@ export function runCourseMigrations(storage: Storage): boolean {
     return true;
   } catch { return false; }
 }
+
+export interface LearningProgress {
+  done: number[];
+  nextDay: number;
+  inProgress: boolean;
+  allDone: boolean;
+  available: boolean;
+}
+
+/** One selection rule for the home page and course list. Does not reset records. */
+export function readLearningProgress(
+  getStorage: () => Storage,
+  readyDays: readonly number[],
+): LearningProgress {
+  const ready = [...new Set(readyDays.filter(isDay))].sort((a, b) => a - b);
+  const fallback: LearningProgress = {
+    done: [], nextDay: ready[0] ?? 1, inProgress: false, allDone: false, available: false,
+  };
+  try {
+    // Access itself can throw when a browser blocks localStorage.
+    const storage = getStorage();
+    if (!runCourseMigrations(storage)) return fallback;
+    const rawDone: unknown = parse(storage.getItem(tutorialStorage.done), []);
+    const done = Array.isArray(rawDone)
+      ? [...new Set(rawDone.filter((day) => typeof day === 'number' || typeof day === 'string').map(Number).filter((day) => ready.includes(day)))]
+      : [];
+    const position = readPositions(storage);
+    const last = Number(storage.getItem(tutorialStorage.last));
+    const hasPosition = Object.entries(position).some(([key, value]) => (
+      (key === String(last) || key.startsWith(`${last}.`)) && value.trim().length > 0
+    ));
+    const inProgress = ready.includes(last) && !done.includes(last) && hasPosition;
+    return {
+      done,
+      nextDay: inProgress ? last : ready.find((day) => !done.includes(day)) ?? ready[0] ?? 1,
+      inProgress,
+      allDone: ready.length > 0 && done.length === ready.length,
+      available: true,
+    };
+  } catch {
+    return fallback;
+  }
+}

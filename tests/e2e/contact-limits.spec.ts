@@ -5,7 +5,7 @@ for (const kind of ['ordinary', 'tutorial'] as const) {
     test(`${kind} form handles HTTP ${status} with retained input and direct email fallback`, async ({ page }) => {
       await page.route('**/api/contact', (route) => route.fulfill({ status, contentType: 'application/json', headers: status === 429 ? { 'Retry-After': '61' } : {}, body: JSON.stringify(status === 200 ? { ok: true } : { error: 'synthetic failure' }) }));
       if (kind === 'ordinary') {
-        await page.goto('/');
+        await page.goto('/contact/');
         await page.locator('.form-fallback summary').click();
         await page.locator('.contact-form input[name="email"]').fill('student@example.com');
         await page.locator('.contact-form textarea').fill('My retained question');

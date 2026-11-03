@@ -1,0 +1,68 @@
+---
+import { courseDays, dayPath } from '../data/course';
+const readyLessons = courseDays.filter((day) => day.status === 'ready').map(({ day, title, outcome }) => ({ day, title, outcome }));
+const fallback = readyLessons[0];
+---
+
+<aside class="progress-board" data-learning-start data-lessons={JSON.stringify(readyLessons)} aria-label="학습 시작과 진도" aria-live="polite">
+  <span class="progress-board__label" data-next-label>첫 수업부터 차근차근</span>
+  <h2 data-next-title>{fallback.day}일차. {fallback.title}</h2>
+  <p data-next-summary>{fallback.outcome}</p>
+  <p class="progress-board__count" data-progress-text>20일 중 0일 완료</p>
+  <div class="progress-board__bar" aria-hidden="true"><span data-progress-bar></span></div>
+  <a class="btn btn--primary" href={dayPath(fallback.day)} data-next-link>처음 시작하기</a>
+  <div class="learning-links">
+    <a href={dayPath(fallback.day)} data-restart-link hidden>처음부터 보기</a>
+    <a href="/tutorials/">전체 수업 보기</a>
+  </div>
+  <p class="learning-storage-note" data-storage-note>학습 진도는 현재 브라우저에 저장됩니다.</p>
+</aside>
+
+<script>
+  import { readLearningProgress } from '../lib/tutorial-progress';
+
+  const lessons: { day: number; title: string; outcome: string }[] = JSON.parse(document.querySelector<HTMLElement>('[data-learning-start]')?.dataset.lessons ?? '[]');
+  const progress = readLearningProgress(() => window.localStorage, lessons.map((lesson) => lesson.day));
+  const next = lessons.find((lesson) => lesson.day === progress.nextDay);
+  const dayPath = (day: number) => `/tutorials/day-${String(day).padStart(2, '0')}/`;
+  document.querySelectorAll<HTMLElement>('[data-learning-start]').forEach((board) => {
+    const setText = (selector: string, value: string) => {
+      const element = board.querySelector(selector);
+      if (element) element.textContent = value;
+    };
+    setText('[data-next-label]', progress.allDone ? '완주 완료' : progress.inProgress ? '이어서 할 수업' : progress.done.length ? '다음 수업' : '첫 수업부터 차근차근');
+    setText('[data-next-title]', progress.allDone ? '20일의 실습을 모두 마쳤습니다.' : `${next?.day ?? 1}일차. ${next?.title ?? ''}`);
+    setText('[data-next-summary]', progress.allDone ? '필요한 수업을 다시 골라 내 업무에 적용해보세요.' : next?.outcome ?? '첫 수업부터 시작해보세요.');
+    setText('[data-progress-text]', `20일 중 ${progress.done.length}일 완료`);
+    const bar = board.querySelector<HTMLElement>('[data-progress-bar]');
+    if (bar) bar.style.width = `${Math.round(progress.done.length / 20 * 100)}%`;
+    const link = board.querySelector<HTMLAnchorElement>('[data-next-link]');
+    if (link) {
+      link.href = progress.allDone ? '/tutorials/' : dayPath(progress.nextDay);
+      link.textContent = progress.allDone ? '전체 수업 다시 보기' : progress.inProgress ? '이어서 하기' : progress.done.length ? '다음 수업 시작하기' : '처음 시작하기';
+    }
+    const restart = board.querySelector<HTMLElement>('[data-restart-link]');
+    if (restart) restart.hidden = !(progress.done.length || progress.inProgress);
+    if (!progress.available) setText('[data-storage-note]', '브라우저에서 진도를 저장하거나 읽을 수 없습니다. 첫 수업부터 시작하거나 전체 수업을 골라주세요.');
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-day-card]').forEach((card) => {
+    const day = Number(card.dataset.day);
+    const done = progress.done.includes(day);
+    const current = !progress.allDone && day === progress.nextDay && card.dataset.status === 'ready';
+    card.classList.toggle('is-done', done);
+    card.classList.toggle('is-current', current);
+    card.classList.toggle('is-coming-soon', card.dataset.status === 'coming-soon');
+    const state = card.querySelector<HTMLElement>('[data-card-state]');
+    if (state) {
+      state.textContent = done ? '완료' : current ? '오늘은 여기' : card.dataset.status === 'coming-soon' ? '준비 중' : '';
+      state.hidden = !state.textContent;
+    }
+  });
+</script>
+
+<style>
+  .learning-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 14px; }
+  .learning-links [hidden] { display: none; }
+  .learning-storage-note { font-size: 13px; color: var(--ink-soft); margin-bottom: 0; }
+</style>
