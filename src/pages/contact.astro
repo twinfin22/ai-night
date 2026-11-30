@@ -2,107 +2,35 @@
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-const ctaHref = 'https://calendly.com/ai-night/15min';
+import { CONTACT_EMAIL, CONTACT_MAILTO, INSTAGRAM_DM } from '../lib/contact-channels';
 ---
 
 <Base
-  title="AI 야학 문의 — 강의 상담과 이메일 문의"
-  description="대상, 일정, 예산, 참가자 수준에 맞는 AI 교육을 함께 정리합니다. 15분 상담 예약 또는 이메일로 문의하세요."
+  title="AI 야학 문의 — 이메일·인스타그램 DM"
+  description="AI 교육이나 튜토리얼에 대해 이메일 또는 인스타그램 DM으로 문의하세요."
   canonicalPath="/contact/"
 >
   <SiteHeader current="contact" />
   <main>
-    <!-- Form -->
-    <section id="form" class="form-section" aria-labelledby="form-title">
+    <section id="form" class="form-section" aria-labelledby="contact-title">
       <div class="form-shell">
         <span class="eyebrow">문의</span>
-        <h1 id="form-title">우리 기관에 맞는 AI 교육을<br />함께 정리해보세요.</h1>
-        <p class="lede">
-          대상, 일정, 예산, 참가자 수준을 짧게 듣고 맞는 운영 방식을 함께 정리합니다.
-        </p>
-
-        <a class="btn btn--primary btn--lg form-section__booking" href={ctaHref} target="_blank" rel="noreferrer" data-ga="cta" data-loc="form">
-          15분 상담 예약하기 →
-        </a>
-
-        <details class="form-fallback">
-          <summary>
-            <span class="form-fallback__icon" aria-hidden="true">✉</span>
-            <span class="form-fallback__label">이메일이 편하시면 여기로 남겨주세요</span>
-          </summary>
-          <form class="contact-form">
-            <label class="contact-form__full">
-              <span>이름</span>
-              <input type="text" name="name" autocomplete="name" />
-            </label>
-            <label class="contact-form__full">
-              <span>이메일</span>
-              <input type="email" name="email" autocomplete="email" required />
-            </label>
-            <label class="contact-form__full">
-              <span>관심 있는 과정이나 상황 (선택)</span>
-              <textarea name="pain" rows="2"></textarea>
-            </label>
-            <div class="contact-form__cta">
-              <button type="submit" class="btn btn--primary">보내기</button>
-              <p class="contact-form__status" role="status" aria-live="polite"></p>
-            </div>
-            <p><a href="mailto:hello@ai-night.study">hello@ai-night.study로 직접 문의하기</a></p>
-          </form>
-        </details>
+        <h1 id="contact-title">AI 야학에 문의하기</h1>
+        <p class="lede">강의 문의는 교육 대상과 희망 일정을, 튜토리얼 질문은 몇 일차에서 막혔는지 알려주세요.</p>
+        <div class="contact-channels">
+          <a class="btn btn--primary btn--lg" href={CONTACT_MAILTO} data-ga="mail" data-loc="contact">이메일 보내기</a>
+          <a class="btn btn--primary btn--lg" href={INSTAGRAM_DM} target="_blank" rel="noopener noreferrer" data-ga="cta" data-loc="contact">인스타그램 DM 보내기 ↗</a>
+        </div>
+        <p class="contact-details">{CONTACT_EMAIL} · @ai.yahak</p>
       </div>
     </section>
   </main>
   <SiteFooter />
-  <script>
-    import { contactFailureMessage } from '../lib/contact-feedback';
-    const form = document.querySelector('.contact-form');
-    const formStatus = document.querySelector('.contact-form__status');
-    const submitButton = form?.querySelector('button[type="submit"]');
-    form?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (!(form instanceof HTMLFormElement)) return;
-      if (!(formStatus instanceof HTMLElement)) return;
-      if (!(submitButton instanceof HTMLButtonElement)) return;
-      const data = new FormData(form);
-      submitButton.disabled = true;
-      submitButton.textContent = '보내는 중';
-      formStatus.dataset.state = 'pending';
-      formStatus.textContent = '전송 중입니다.';
-
-      try {
-        const res = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: data.get('name') || '',
-            email: data.get('email') || '',
-            pain: data.get('pain') || '',
-          }),
-        });
-
-        if (!res.ok) {
-          formStatus.dataset.state = 'error';
-          formStatus.textContent = contactFailureMessage(res.status, res.headers.get('Retry-After'));
-          return;
-        }
-
-        form.reset();
-        formStatus.dataset.state = 'success';
-        formStatus.textContent = '문의가 전송되었습니다.';
-      } catch {
-        formStatus.dataset.state = 'error';
-        formStatus.textContent = contactFailureMessage(0, null);
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = '보내기';
-      }
-    });
-  </script>
 </Base>
 
 <style>
-  h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.25; max-width: 16em; }
-  .form-section { min-height: 68vh; }
-  .form-fallback { max-width: 620px; }
+  h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.25; }
+  .form-section { min-height: 60vh; }
+  .contact-channels { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 24px 12px; }
+  .contact-details { overflow-wrap: anywhere; }
 </style>

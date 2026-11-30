@@ -57,20 +57,6 @@ test('legacy anchors navigate to the relocated content', async ({ page }) => {
   await expect(page).toHaveURL(/\/about\/#voices$/);
 });
 
-test('contact validates email before submitting and handles a network failure', async ({ page }) => {
-  let requests = 0;
-  await page.route('**/api/contact', (route) => { requests++; return route.abort(); });
-  await page.goto('/contact/');
-  await page.locator('.form-fallback summary').click();
-  await page.locator('.contact-form button[type="submit"]').click();
-  expect(requests).toBe(0);
-  await page.locator('.contact-form input[name="email"]').fill('learner@example.com');
-  await page.locator('.contact-form button[type="submit"]').click();
-  await expect(page.locator('.contact-form__status')).toHaveAttribute('data-state', 'error');
-  await expect(page.locator('.contact-form input[name="email"]')).toHaveValue('learner@example.com');
-  await expect(page.getByRole('link', { name: /15분 상담 예약하기/ })).toHaveAttribute('href', 'https://calendly.com/ai-night/15min');
-});
-
 test('resume link opens the saved lesson step', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('ainight.version', '5');

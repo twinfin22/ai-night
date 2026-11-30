@@ -1,5 +1,6 @@
 ---
 import { courseVersion, type OneActionTutorialDay } from '../data/course';
+import { CONTACT_MAILTO, INSTAGRAM_DM } from '../lib/contact-channels';
 const { item } = Astro.props as { item: OneActionTutorialDay };
 const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, ...page }) => page);
 ---
@@ -27,17 +28,14 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
     <section class="one-action__visual" data-visual aria-label="참고 화면"></section>
   </section>
   <dialog class="tutorial-help-dialog" data-help-dialog aria-labelledby="tutorial-help-title">
-    <form method="dialog" class="tutorial-help-dialog__panel" data-help-form novalidate>
-      <div class="tutorial-help-dialog__head"><div><p class="one-action__eyebrow">AI 야학 문의</p><h2 id="tutorial-help-title">도움을 요청할게요</h2></div><button type="button" class="tutorial-help-dialog__close" data-help-close aria-label="문의 창 닫기">×</button></div>
-      <p class="tutorial-help-dialog__intro" data-help-intro>답변받을 이메일과 지금 막힌 내용을 적어 주세요.</p>
-      <dl class="tutorial-help-dialog__context" data-help-context aria-label="함께 전송되는 수업 정보"></dl>
-      <label class="tutorial-help-dialog__field"><span>답변받을 이메일</span><input type="email" name="email" autocomplete="email" required data-help-email /></label>
-      <label class="tutorial-help-dialog__field"><span>질문</span><textarea name="question" rows="6" maxlength="2000" required data-help-question aria-describedby="help-question-count"></textarea><small id="help-question-count" data-help-question-count aria-live="polite">0 / 2,000자</small></label>
-      <p class="tutorial-help-dialog__error" data-help-error hidden role="alert"></p>
-      <p class="tutorial-help-dialog__success" data-help-success hidden role="status">문의가 접수되었습니다. 입력한 이메일로 답변드립니다.</p>
-      <p><a href="mailto:hello@ai-night.study">hello@ai-night.study로 직접 문의하기</a></p>
-      <div class="tutorial-help-dialog__actions"><button type="button" data-help-cancel>취소</button><button type="submit" data-help-submit>보내기</button></div>
-    </form>
+    <div class="tutorial-help-dialog__panel">
+      <div class="tutorial-help-dialog__head"><div><p class="one-action__eyebrow">AI 야학 문의</p><h2 id="tutorial-help-title">어디서 막혔나요?</h2></div><button type="button" class="tutorial-help-dialog__close" data-help-close aria-label="문의 창 닫기">×</button></div>
+      <p class="tutorial-help-dialog__intro">{item.day}일차에서 어느 단계가 어려웠는지 알려주세요.</p>
+      <div class="tutorial-help-dialog__actions">
+        <a class="btn btn--primary" href={CONTACT_MAILTO}>이메일 보내기</a>
+        <a class="btn btn--primary" href={INSTAGRAM_DM} target="_blank" rel="noopener noreferrer">인스타그램 DM 보내기 ↗</a>
+      </div>
+    </div>
   </dialog>
   <dialog class="tutorial-image-dialog" data-image-dialog aria-labelledby="tutorial-image-title">
     <div class="tutorial-image-dialog__panel">
@@ -54,7 +52,6 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
 <script>
   // @ts-nocheck
   import { markTutorialComplete, persistenceFailureMessage, readTutorialPosition, runCourseMigrations, saveTutorialPosition } from '../lib/tutorial-progress';
-  import { contactFailureMessage } from '../lib/contact-feedback';
   const root = document.querySelector('[data-one-action]');
   const pages = JSON.parse(root?.getAttribute('data-pages') || '[]');
   const day = Number(root?.getAttribute('data-day') || '0');
@@ -114,47 +111,17 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
   const supportHtml = (page) => page.technicalDetails?.length ? `<details class="guide-details"><summary>안 보여요 · 보충 설명</summary>${page.technicalDetails.map((detail) => `<section><strong>${esc(detail.title)}</strong><p>${esc(detail.body)}</p></section>`).join('')}</details>` : '';
   const report = (message, alert = false) => { const status = root.querySelector('[data-status]'); status.textContent = message; status.setAttribute('role', alert ? 'alert' : 'status'); };
   const helpDialog = root.querySelector('[data-help-dialog]');
-  const helpForm = root.querySelector('[data-help-form]');
-  const helpEmail = root.querySelector('[data-help-email]');
-  const helpQuestion = root.querySelector('[data-help-question]');
-  const helpContext = root.querySelector('[data-help-context]');
-  const helpError = root.querySelector('[data-help-error]');
-  const helpSuccess = root.querySelector('[data-help-success]');
-  const helpSubmit = root.querySelector('[data-help-submit]');
   const imageDialog = root.querySelector('[data-image-dialog]');
   const imageOriginal = root.querySelector('[data-image-original]');
   const imageDescription = root.querySelector('[data-image-description]');
   let imageReturnFocus = null;
-  let helpReturnFocus = null, inquiryContext = null, inquiryRequestId = null;
-  const selectedBranch = () => {
-    const condition = pages.find((page) => page.visibleWhen)?.visibleWhen;
-    return condition ? choiceValue(condition.choiceKey) || '미선택' : '해당 없음';
-  };
-  const helpContextEntries = (context) => [
-    ['수업', `Day ${context.day} · ${context.dayTitle}`],
-    ['단계', `${context.stepId} · ${context.stepTitle}`],
-    ['앱', context.app || '미선택'],
-    ['운영체제', context.os || '미선택'],
-    ['실습 분기', context.branch],
-    ['교재 버전', context.version],
-  ];
-  const renderHelpContext = (context) => { if (helpContext) helpContext.innerHTML = helpContextEntries(context).map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join(''); };
-  const resetHelpResult = () => { helpError.hidden = true; helpError.textContent = ''; helpSuccess.hidden = true; helpSubmit.disabled = false; helpSubmit.textContent = '보내기'; };
-  const closeHelp = () => { if (helpDialog?.open) helpDialog.close(); };
-  const openHelp = (trigger) => {
-    const page = visible[index];
-    if (!page || !helpDialog) return;
-    helpReturnFocus = trigger;
-    inquiryRequestId = null;
-    inquiryContext = { day, dayTitle, stepId: page.id, stepTitle: page.title, app: app || null, os: os || null, branch: selectedBranch(), version: courseVersion };
-    renderHelpContext(inquiryContext);
-    resetHelpResult();
+  let helpReturnFocus = null;
+  root.querySelector('[data-help]')?.addEventListener('click', (event) => {
+    if (!helpDialog) return;
+    helpReturnFocus = event.currentTarget;
     helpDialog.showModal();
-    requestAnimationFrame(() => helpEmail?.focus());
-  };
-  root.querySelector('[data-help]')?.addEventListener('click', (event) => openHelp(event.currentTarget));
-  root.querySelector('[data-help-close]')?.addEventListener('click', closeHelp);
-  root.querySelector('[data-help-cancel]')?.addEventListener('click', closeHelp);
+  });
+  root.querySelector('[data-help-close]')?.addEventListener('click', () => helpDialog?.close());
   helpDialog?.addEventListener('close', () => { helpReturnFocus?.focus(); helpReturnFocus = null; });
   const closeImage = () => { if (imageDialog?.open) imageDialog.close(); };
   root.querySelector('[data-image-close]')?.addEventListener('click', closeImage);
@@ -168,32 +135,6 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
     imageDialog.showModal();
     requestAnimationFrame(() => root.querySelector('[data-image-close]')?.focus());
   };
-  helpQuestion?.addEventListener('input', () => { const count = root.querySelector('[data-help-question-count]'); if (count) { const length = helpQuestion.value.length; count.textContent = length >= 2000 ? '2,000 / 2,000자 · 최대 글자 수입니다.' : `${length.toLocaleString('ko-KR')} / 2,000자`; } });
-  helpForm?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!inquiryContext || !helpEmail?.value.trim() || !helpQuestion?.value.trim()) { helpError.textContent = '이메일과 질문을 모두 입력해 주세요.'; helpError.hidden = false; return; }
-    if (!helpEmail.validity.valid) { helpError.textContent = '답변받을 이메일 형식을 확인해 주세요.'; helpError.hidden = false; helpEmail.focus(); return; }
-    if (helpQuestion.value.length > 2000) { helpError.textContent = '질문은 2,000자 이내로 입력해 주세요.'; helpError.hidden = false; helpQuestion.focus(); return; }
-    if (!inquiryRequestId) inquiryRequestId = crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`;
-    helpError.hidden = true;
-    helpSubmit.disabled = true;
-    helpSubmit.textContent = '보내는 중';
-    try {
-      const result = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'tutorial', email: helpEmail.value.trim(), question: helpQuestion.value.trim(), requestId: inquiryRequestId, context: inquiryContext }) });
-      const payload = await result.json().catch(() => ({}));
-      if (!result.ok || !payload.ok) throw new Error(contactFailureMessage(result.status, result.headers.get('Retry-After')));
-      helpSuccess.hidden = false;
-      helpSubmit.disabled = true;
-      helpSubmit.textContent = '접수됨';
-      helpQuestion.value = '';
-      inquiryRequestId = null;
-    } catch (error) {
-      helpError.textContent = error instanceof Error ? error.message : '문의 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.';
-      helpError.hidden = false;
-      helpSubmit.disabled = false;
-      helpSubmit.textContent = '다시 보내기';
-    }
-  });
   const updateNext = (page = visible[index]) => { root.querySelector('[data-next]').disabled = !controlsComplete(page); };
   const renderContent = (page) => {
     const guide = root.querySelector('[data-guide-content]'), visual = root.querySelector('[data-visual]'), support = root.querySelector('[data-support-details]'), state = values();

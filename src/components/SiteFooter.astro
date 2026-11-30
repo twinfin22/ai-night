@@ -1,3 +1,6 @@
+---
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '../lib/contact-channels';
+---
 <footer aria-labelledby="footer-title">
   <div class="footer-inner">
     <h2 id="footer-title">AI 야학</h2>
@@ -6,7 +9,7 @@
       <a href="/tutorials/">튜토리얼</a>
       <a href="/about/">AI 야학 소개</a>
       <a href="/contact/">문의하기</a>
-      <a href="mailto:hello@ai-night.study" data-ga="mail" data-loc="footer">hello@ai-night.study</a>
+      <a href={CONTACT_MAILTO} data-ga="mail" data-loc="footer">{CONTACT_EMAIL}</a>
     </div>
   </div>
 </footer>
