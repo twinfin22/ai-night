@@ -28,8 +28,12 @@ export default async function handler(request: any, response: any) {
   }
 
   const sendToken = process.env.OUTREACH_SEND_TOKEN;
-  const authorization = request.headers.authorization || request.headers.Authorization;
-  if (!sendToken || authorization !== `Bearer ${sendToken}`) {
+  const configuredToken = sendToken?.trim();
+  const authorization = String(request.headers.authorization || request.headers.Authorization || '').trim();
+  const bearerToken = authorization.toLowerCase().startsWith('bearer ')
+    ? authorization.slice(7).trim()
+    : '';
+  if (!configuredToken || bearerToken !== configuredToken) {
     return response.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -83,5 +87,14 @@ export default async function handler(request: any, response: any) {
     return response.status(502).json({ error: 'Email delivery failed.', details: result });
   }
 
-  return response.status(200).json({ ok: true, id: result.id, scheduledAt: scheduledAt || null });
+  const id = result?.id || result?.data?.id;
+  if (!id) {
+    console.error('Resend outreach response did not include an email id:', result);
+    return response.status(502).json({
+      error: 'Email delivery status could not be verified.',
+      details: result,
+    });
+  }
+
+  return response.status(200).json({ ok: true, id, scheduledAt: scheduledAt || null });
 }

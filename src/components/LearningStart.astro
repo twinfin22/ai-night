@@ -1,10 +1,12 @@
 ---
 import { courseDays, dayPath } from '../data/course';
+interface Props { presentation?: 'board' | 'strip' }
+const { presentation = 'board' } = Astro.props;
 const readyLessons = courseDays.filter((day) => day.status === 'ready').map(({ day, title, outcome }) => ({ day, title, outcome }));
 const fallback = readyLessons[0];
 ---
 
-<aside class="progress-board" data-learning-start data-lessons={JSON.stringify(readyLessons)} aria-label="학습 시작과 진도" aria-live="polite">
+<aside class:list={["progress-board", { "learning-strip": presentation === "strip" }]} data-learning-start data-lessons={JSON.stringify(readyLessons)} aria-label="학습 시작과 진도" aria-live="polite">
   <span class="progress-board__label" data-next-label>첫 수업부터 차근차근</span>
   <h2 data-next-title>{fallback.day}일차. {fallback.title}</h2>
   <p data-next-summary>{fallback.outcome}</p>
@@ -65,4 +67,26 @@ const fallback = readyLessons[0];
   .learning-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 14px; }
   .learning-links [hidden] { display: none; }
   .learning-storage-note { font-size: 13px; color: var(--ink-soft); margin-bottom: 0; }
+
+  .learning-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; background: transparent; border: 0; border-radius: 0; padding: 28px 0 24px; color: #eee9df; position: relative; }
+  .learning-strip .progress-board__label { grid-column: 1; grid-row: 1; font-size: 11px; font-weight: 400; letter-spacing: .05em; color: #dbb16b; margin: 0 0 8px; }
+  .learning-strip h2 { grid-column: 1; grid-row: 2; color: #eee9df; font-size: 21px; font-weight: 500; line-height: 1.5; margin: 0 0 6px; letter-spacing: -.025em; }
+  .learning-strip [data-next-summary] { grid-column: 1; grid-row: 3; font-size: 12px; color: #b9bbae; margin: 0; }
+  .learning-strip .progress-board__count { position: absolute; top: 28px; right: 0; font-size: 11px; color: #b9bbae; font-weight: 400; margin: 0; }
+  .learning-strip .progress-board__bar { grid-column: 1 / -1; grid-row: 6; height: 2px; border: 0; border-radius: 0; margin: 20px 0 0; background: #505247; }
+  .learning-strip .progress-board__bar span { background: #dbb16b; }
+  .learning-strip [data-next-link] { grid-column: 2; grid-row: 2 / 4; border-radius: 0; background: #dbb16b; color: #24251f; box-shadow: none; min-width: 180px; align-self: center; padding: 15px 28px; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid #dbb16b; }
+  .learning-strip [data-next-link]:hover { background: #eee9df; border-color: #eee9df; transform: none; }
+  .learning-strip .learning-links { grid-column: 2; grid-row: 4; justify-content: flex-end; gap: 10px 20px; margin: 10px 0 0; font-size: 11px; }
+  .learning-strip .learning-links a { color: #deddd2; }
+  .learning-strip .learning-storage-note { grid-column: 1; grid-row: 4; color: #b9bbae; font-size: 11px; margin: 10px 0 0; }
+  @media (max-width: 680px) {
+    .learning-strip { display: flex; flex-direction: column; gap: 0; padding: 26px 0; }
+    .learning-strip h2 { grid-column: 1; grid-row: 2; font-size: 19px; max-width: 100%; }
+    .learning-strip .progress-board__count { position: static; margin: 14px 0 10px; }
+    .learning-strip .progress-board__bar { order: 0; margin: 0 0 20px; width: 100%; }
+    .learning-strip [data-next-link] { align-self: stretch; }
+    .learning-strip .learning-links { justify-content: flex-start; margin-top: 16px; }
+    .learning-strip .learning-storage-note { margin-top: 12px; }
+  }
 </style>
