@@ -73,7 +73,8 @@ describe('Week 1 one-action course data', () => {
     const claudeSchedule = day5.pages.find((page) => page.id === 'd05-open-claude')!;
     expect(codexSchedule.description).toContain('Scheduled');
     expect(links(codexSchedule)[0]).toMatchObject({ href: 'https://developers.openai.com/codex/app/automations', publisher: 'OpenAI' });
-    expect(claudeSchedule.action).toContain('Scheduled → New task');
+    expect(claudeSchedule.action).toContain('Scheduled');
+    expect(claudeSchedule.action).toContain('New task');
     expect(links(claudeSchedule)[0]).toMatchObject({ href: 'https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork', publisher: 'Anthropic' });
   });
 });

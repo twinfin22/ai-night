@@ -13,7 +13,7 @@ export const tutorialStorage = {
 export type TutorialApp = 'claude' | 'codex' | 'common';
 export type TutorialOs = 'macos' | 'windows';
 
-export const persistenceFailureMessage = '진도를 저장하지 못해도 수업은 계속할 수 있습니다. 재접속하면 지금 위치가 유지되지 않을 수 있습니다.';
+export const persistenceFailureMessage = '진도를 저장할 수 없어요. 수업은 계속 들을 수 있어요. 다시 열면 지금 단계가 남아 있지 않을 수 있어요.';
 
 type Json = Record<string, unknown> | unknown[];
 type PositionMap = Record<string, string>;

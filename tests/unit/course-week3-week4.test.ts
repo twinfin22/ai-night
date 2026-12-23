@@ -52,9 +52,9 @@ describe('Week 3 QA overrides', () => {
 });
 
 describe('Week 4 QA overrides', () => {
-  it('leaves Days 16 and 20 source lessons unchanged and appends Day 17 advanced practice', () => {
+  it('preserves Days 16 and 20 lesson sequences and appends Day 17 advanced practice', () => {
     expect(oneActionDay(16).pages.map((page) => page.title)).toEqual([
-      '콘텐츠 만들기 자동화1: 블로그 제작 공정 설계하기', '내가 지금 하는 순서를 적으세요', 'AI에게 공정 후보 3개를 받으세요', '반복할 수 있는 공정 하나를 고르세요', '비슷한 스킬과 사례를 조사시키세요', '반영할 개선점만 고르세요', '각 단계의 일을 한 가지씩 정하세요', '검수 규칙 3개를 고르세요', '이 공정을 재사용 스킬로 저장하세요', '오늘의 회고',
+      '블로그 글을 반복해서 만드는 순서 정하기', '내가 지금 하는 순서를 적으세요', 'AI에게 작업 순서 3개를 제안받으세요', '반복할 수 있는 작업 순서 하나를 고르세요', '비슷한 스킬과 사례를 조사해 달라고 하세요', '내 작업에 적용할 방법만 고르세요', '각 단계의 일을 한 가지씩 정하세요', '결과를 확인할 규칙 3개를 고르세요', '이 작업 순서를 다시 쓸 스킬로 저장하세요', '오늘의 회고',
     ]);
     const day17 = oneActionDay(17);
     expect(day17.time).toBe('30분 + 선택 10분');
@@ -72,9 +72,9 @@ describe('Week 4 QA overrides', () => {
       'd17-action-99',
     ]);
     expect(oneActionDay(20).pages.map((page) => page.title)).toEqual([
-      'AI 야학 졸업을 축하합니다!', 'AI가 읽을 수 있는 기록을 찾으세요', '진단에 쓸 기록을 직접 고르세요', '20일 기록에서 내 패턴을 진단받으세요', '계속할 활용법 3개를 고르세요', '다음 30일의 작은 계획을 정하세요', '업무 규칙 후보를 만드세요', '고른 규칙을 앱별 위치에 반영하세요', '오늘의 회고',
+      'AI 야학 졸업을 축하해요!', 'AI가 읽을 수 있는 기록을 찾으세요', '돌아볼 기록을 직접 고르세요', '20일 기록으로 내 학습 습관을 알아보세요', '계속할 활용법 3개를 고르세요', '다음 30일의 작은 계획을 정하세요', '업무 규칙 후보를 만드세요', '고른 업무 규칙을 쓰는 앱에 넣으세요', '오늘의 회고',
     ]);
-    expect(oneActionDay(20).pages[1]?.description).toBe('AI가 지금 열 수 있는 대화 기록과 작업 파일만 목록으로 만듭니다.');
+    expect(oneActionDay(20).pages[1]?.description).toBe('AI가 지금 열 수 있는 대화 기록과 작업 파일만 목록으로 정리해 달라고 하세요.');
   });
 
   it('keeps the optional Day 17 blog grader bounded and human-approved', () => {
@@ -82,14 +82,14 @@ describe('Week 4 QA overrides', () => {
     const prompt = page?.prompt ?? '';
 
     expect(page).toMatchObject({
-      title: '선택 심화: 내 글 합격 검사기 만들기',
+      title: '선택 실습. 블로그 글 채점하고 고치기',
       description: expect.stringContaining('기존 글 세 개가 없으면'),
       officialLinks: [{
         label: '참고 원문',
         href: 'https://app.teams.100school.com/day/13/good-enough-never-is-b2c',
         publisher: '100 School',
         verifiedAt: '2026-07-27',
-        accessNote: expect.stringContaining('AI 야학 수업에 맞게 재작성'),
+        accessNote: expect.stringContaining('AI 야학 수업에 맞게 다시 쓴 실습'),
       }],
     });
     for (const contract of ['잘된 블로그 글 3개', '새 주제', '도입', '구조', '말투', '명확성', '총 100점', '오늘 수선한', '95점', '최대 2회', '사람이 최종 승인', '최종 글', '항목별 점수와 근거', '사실·말투·게시 적합성']) {
@@ -120,7 +120,7 @@ describe('Week 4 QA overrides', () => {
 
   it('uses the same human-only retro wording across Week 3', () => {
     for (const number of [11, 12, 13, 14, 15]) {
-      expect(oneActionDay(number).pages.find((page) => page.kind === 'RETRO')?.description).toBe('회고는 내 경험으로 답합니다. AI는 정리만 돕습니다.');
+      expect(oneActionDay(number).pages.find((page) => page.kind === 'RETRO')?.description).toBe('회고는 직접 경험한 일로 답하세요. AI는 답을 정리하는 일만 도와줘요.');
     }
   });
 });

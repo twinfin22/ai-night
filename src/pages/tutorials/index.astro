@@ -8,24 +8,19 @@ import SiteFooter from '../../components/SiteFooter.astro';
 ---
 
 <Base
-  title="AI 야학 20일 실습 교재"
-  description="로그인 없이 브라우저에 진도를 저장하며 따라가는 AI 야학 20일 완주형 실습 교재."
+  title="AI 야학 | 내 일에 AI 써보기"
+  description="가게 소개를 홈페이지로 만들고, 회의 녹음을 회의록으로 정리하며 내 일에 AI를 써보는 튜토리얼."
   canonicalPath="/tutorials/"
 >
   <SiteHeader current="tutorials" />
 
   <main class="tutorials-home" data-tutorials-home data-storage={JSON.stringify(storageKeys)} data-course-version={courseVersion}>
     <section class="tutorials-hero" aria-labelledby="tutorials-title">
-      <div class="tutorials-hero__copy">
-        <span class="eyebrow">오늘 수업 먼저</span>
-        <h1 id="tutorials-title">멈춘 곳에서 바로 이어갑니다.</h1>
-        <p>차리기부터 홀로서기까지, 4주 20일의 실습을 순서대로 살펴보세요.</p>
-      </div>
-      <LearningStart />
+      <LearningStart presentation="tutorials" />
     </section>
 
     <div class="browser-warning" data-kakao-warning hidden>
-      카카오톡 안에서 열면 도장이 따로 저장될 수 있어요. 기본 브라우저로 다시 열어주세요.
+      카카오톡 안에서 열면 진도가 따로 저장될 수 있어요. 평소 쓰는 브라우저에서 다시 열어 주세요.
     </div>
 
     <nav class="week-jumps" aria-label="주차 바로가기">
@@ -34,7 +29,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
       ))}
     </nav>
 
-    <div class="course-weeks">
+    <div class="course-weeks" id="lessons">
       {weeks.map((week) => {
         const days = courseDays.filter((day) => day.week === week.week);
         return (

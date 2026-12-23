@@ -1,92 +1,214 @@
 ---
 import { courseDays, dayPath } from '../data/course';
-interface Props { presentation?: 'board' | 'strip' }
-const { presentation = 'board' } = Astro.props;
-const readyLessons = courseDays.filter((day) => day.status === 'ready').map(({ day, title, outcome }) => ({ day, title, outcome }));
+
+interface Props { presentation: 'home' | 'tutorials' }
+const { presentation } = Astro.props;
+const readyLessons = courseDays.filter((day) => day.status === 'ready').map(({ day, title, outcome }) => ({
+  day, title, outcome, href: dayPath(day),
+}));
 const fallback = readyLessons[0];
 ---
+<div
+  class:list={['learning-start', `learning-start--${presentation}`]}
+  data-learning-start
+  data-presentation={presentation}
+  data-state="new"
+  data-lessons={JSON.stringify(readyLessons)}
+>
+  {presentation === 'home' ? (
+    <>
+      <div data-new-only>
+        <p class="learning-intro">튜토리얼을 따라 내 자료로 보고서, 홈페이지, 블로그 글을 만들어 봐요.</p>
+        <div class="learning-previews">
+          <figure data-preview>
+            <div class="learning-example learning-example--slides">
+              <div class="learning-slide">
+                <span>느린 커피</span>
+                <strong>가게 소개<br />발표 자료</strong>
+                <ul><li>가게 소개</li><li>대표 메뉴</li><li>방문 안내</li></ul>
+              </div>
+            </div>
+            <figcaption><strong>보고서와 슬라이드</strong><span>7일차 · 실습 예시</span></figcaption>
+          </figure>
+          <figure data-preview>
+            <div class="learning-example learning-example--website">
+              <div class="learning-website">
+                <small>느린 커피 <span>메뉴　오시는 길</span></small>
+                <div><strong>동네에서 즐기는<br />느린 커피 한 잔</strong><p>매일 손으로 내리는 드립커피</p></div>
+              </div>
+            </div>
+            <figcaption><strong>가게 홈페이지</strong><span>9일차 · 실습 예시</span></figcaption>
+          </figure>
+          <figure data-preview>
+            <div class="learning-example learning-example--blog">
+              <div class="learning-blog">
+                <small>느린 커피 · 가게 소식</small>
+                <strong>비 오는 날의<br />드립커피</strong>
+                <p>비가 오는 날에는 천천히 내린 드립커피 한 잔이 잘 어울려요.</p>
+              </div>
+            </div>
+            <figcaption><strong>블로그 글</strong><span>17일차 · 실습 예시</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="learning-home-actions">
+        <a class="btn btn--primary" href="/tutorials/" data-next-link>튜토리얼 보기</a>
+        <p class="learning-storage-note" data-storage-note>진도는 지금 쓰는 브라우저에만 저장돼요.</p>
+      </div>
+    </>
+  ) : (
+    <>
+      <div class="learning-introduction">
+        <h1 id="tutorials-title" data-next-title>내 일에 AI 써보기</h1>
+        <p data-new-only>가게 소개를 홈페이지로 만들고, 회의 녹음을 회의록으로 정리해 봐요.</p>
+      </div>
 
-<aside class:list={["progress-board", { "learning-strip": presentation === "strip" }]} data-learning-start data-lessons={JSON.stringify(readyLessons)} aria-label="학습 시작과 진도" aria-live="polite">
-  <span class="progress-board__label" data-next-label>첫 수업부터 차근차근</span>
-  <h2 data-next-title>{fallback.day}일차. {fallback.title}</h2>
-  <p data-next-summary>{fallback.outcome}</p>
-  <p class="progress-board__count" data-progress-text>20일 중 0일 완료</p>
-  <div class="progress-board__bar" aria-hidden="true"><span data-progress-bar></span></div>
-  <a class="btn btn--primary" href={dayPath(fallback.day)} data-next-link>처음 시작하기</a>
-  <div class="learning-links">
-    <a href={dayPath(fallback.day)} data-restart-link hidden>처음부터 보기</a>
-    <a href="/tutorials/">전체 수업 보기</a>
-  </div>
-  <p class="learning-storage-note" data-storage-note>학습 진도는 현재 브라우저에 저장됩니다.</p>
-</aside>
+      <div class="learning-lesson">
+        <div class="learning-first-lesson" data-new-only>
+          <h2>{fallback.day}일차. {fallback.title}</h2>
+          <p>앱을 설치하고 작업 폴더를 만든 뒤, 내 일을 설명하는 첫 대화를 나눠 봐요.</p>
+        </div>
+        <div class="learning-progress" data-record-only hidden>
+          <p data-progress-text></p>
+          <div class="learning-progress__bar" data-progress-bar role="progressbar" aria-label="수업 전체 진도" aria-valuemin="0" aria-valuemax={readyLessons.length} aria-valuenow="0"><span></span></div>
+        </div>
+        <div class="learning-lesson-actions">
+          <a class="btn btn--primary" href={fallback.href} data-next-link>1일차 시작하기</a>
+          <p class="learning-storage-note" data-storage-note>진도는 지금 쓰는 브라우저에만 저장돼요.</p>
+          <div class="learning-links">
+            <a href={fallback.href} data-restart-link data-record-only hidden>처음부터 보기</a>
+            <a href="#lessons">전체 수업 보기</a>
+          </div>
+        </div>
+      </div>
+    </>
+  )}
+</div>
 
 <script>
   import { readLearningProgress } from '../lib/tutorial-progress';
 
-  const lessons: { day: number; title: string; outcome: string }[] = JSON.parse(document.querySelector<HTMLElement>('[data-learning-start]')?.dataset.lessons ?? '[]');
-  const progress = readLearningProgress(() => window.localStorage, lessons.map((lesson) => lesson.day));
-  const next = lessons.find((lesson) => lesson.day === progress.nextDay);
-  const dayPath = (day: number) => `/tutorials/day-${String(day).padStart(2, '0')}/`;
-  document.querySelectorAll<HTMLElement>('[data-learning-start]').forEach((board) => {
+  type ReadyLesson = { day: number; title: string; outcome: string; href: string };
+  const learningStart = document.querySelector<HTMLElement>('[data-learning-start]');
+  if (learningStart) {
+    const lessons: ReadyLesson[] = JSON.parse(learningStart.dataset.lessons ?? '[]');
+    const progress = readLearningProgress(() => window.localStorage, lessons.map((lesson) => lesson.day));
+    const state = !progress.available ? 'unavailable'
+      : progress.allDone ? 'complete'
+      : progress.inProgress ? 'active'
+      : progress.done.length ? 'partial' : 'new';
+    const hasRecords = state === 'active' || state === 'partial' || state === 'complete';
+    const next = lessons.find((lesson) => lesson.day === progress.nextDay);
+    learningStart.dataset.state = state;
+    learningStart.querySelectorAll<HTMLElement>('[data-new-only]').forEach((element) => {
+      element.hidden = hasRecords;
+    });
+    learningStart.querySelectorAll<HTMLElement>('[data-record-only]').forEach((element) => {
+      element.hidden = !hasRecords;
+    });
+
     const setText = (selector: string, value: string) => {
-      const element = board.querySelector(selector);
+      const element = learningStart.querySelector(selector);
       if (element) element.textContent = value;
     };
-    setText('[data-next-label]', progress.allDone ? '완주 완료' : progress.inProgress ? '이어서 할 수업' : progress.done.length ? '다음 수업' : '첫 수업부터 차근차근');
-    setText('[data-next-title]', progress.allDone ? '20일의 실습을 모두 마쳤습니다.' : `${next?.day ?? 1}일차. ${next?.title ?? ''}`);
-    setText('[data-next-summary]', progress.allDone ? '필요한 수업을 다시 골라 내 업무에 적용해보세요.' : next?.outcome ?? '첫 수업부터 시작해보세요.');
-    setText('[data-progress-text]', `20일 중 ${progress.done.length}일 완료`);
-    const bar = board.querySelector<HTMLElement>('[data-progress-bar]');
-    if (bar) bar.style.width = `${Math.round(progress.done.length / 20 * 100)}%`;
-    const link = board.querySelector<HTMLAnchorElement>('[data-next-link]');
-    if (link) {
-      link.href = progress.allDone ? '/tutorials/' : dayPath(progress.nextDay);
-      link.textContent = progress.allDone ? '전체 수업 다시 보기' : progress.inProgress ? '이어서 하기' : progress.done.length ? '다음 수업 시작하기' : '처음 시작하기';
-    }
-    const restart = board.querySelector<HTMLElement>('[data-restart-link]');
-    if (restart) restart.hidden = !(progress.done.length || progress.inProgress);
-    if (!progress.available) setText('[data-storage-note]', '브라우저에서 진도를 저장하거나 읽을 수 없습니다. 첫 수업부터 시작하거나 전체 수업을 골라주세요.');
-  });
+    const link = learningStart.querySelector<HTMLAnchorElement>('[data-next-link]');
 
-  document.querySelectorAll<HTMLElement>('[data-day-card]').forEach((card) => {
-    const day = Number(card.dataset.day);
-    const done = progress.done.includes(day);
-    const current = !progress.allDone && day === progress.nextDay && card.dataset.status === 'ready';
-    card.classList.toggle('is-done', done);
-    card.classList.toggle('is-current', current);
-    card.classList.toggle('is-coming-soon', card.dataset.status === 'coming-soon');
-    const state = card.querySelector<HTMLElement>('[data-card-state]');
-    if (state) {
-      state.textContent = done ? '완료' : current ? '오늘은 여기' : card.dataset.status === 'coming-soon' ? '준비 중' : '';
-      state.hidden = !state.textContent;
+    if (learningStart.dataset.presentation === 'home') {
+      if (hasRecords && link) link.textContent = '튜토리얼 바로가기';
+    } else if (hasRecords && link) {
+      setText('[data-next-title]', progress.allDone ? '수업을 모두 마쳤어요' : `${next?.day}일차. ${next?.title}`);
+      setText('[data-progress-text]', `${lessons.length}일 중 ${progress.done.length}일 완료`);
+      const bar = learningStart.querySelector<HTMLElement>('[data-progress-bar]');
+      const fill = bar?.querySelector<HTMLElement>('span');
+      bar?.setAttribute('aria-valuenow', String(progress.done.length));
+      if (fill) fill.style.width = `${Math.round(progress.done.length / lessons.length * 100)}%`;
+      link.href = progress.allDone ? '#lessons' : next?.href ?? lessons[0].href;
+      link.textContent = progress.allDone ? '전체 수업 다시 보기' : progress.inProgress ? '이어서 공부하기' : '다음 수업 시작하기';
     }
-  });
+
+    if (!progress.available) {
+      setText('[data-storage-note]', '진도를 저장할 수 없어요. 수업은 계속 들을 수 있어요.');
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-day-card]').forEach((card) => {
+      const day = Number(card.dataset.day);
+      const done = progress.done.includes(day);
+      const current = !progress.allDone && day === progress.nextDay && card.dataset.status === 'ready';
+      card.classList.toggle('is-done', done);
+      card.classList.toggle('is-current', current);
+      card.classList.toggle('is-coming-soon', card.dataset.status === 'coming-soon');
+      const stateLabel = card.querySelector<HTMLElement>('[data-card-state]');
+      if (stateLabel) {
+        stateLabel.textContent = done ? '완료' : current ? '다음 수업' : card.dataset.status === 'coming-soon' ? '준비 중' : '';
+        stateLabel.hidden = !stateLabel.textContent;
+      }
+    });
+  }
 </script>
 
 <style>
-  .learning-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 14px; }
-  .learning-links [hidden] { display: none; }
-  .learning-storage-note { font-size: 13px; color: var(--ink-soft); margin-bottom: 0; }
-
-  .learning-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; background: transparent; border: 0; border-radius: 0; padding: 28px 0 24px; color: #eee9df; position: relative; }
-  .learning-strip .progress-board__label { grid-column: 1; grid-row: 1; font-size: 11px; font-weight: 400; letter-spacing: .05em; color: #dbb16b; margin: 0 0 8px; }
-  .learning-strip h2 { grid-column: 1; grid-row: 2; color: #eee9df; font-size: 21px; font-weight: 500; line-height: 1.5; margin: 0 0 6px; letter-spacing: -.025em; }
-  .learning-strip [data-next-summary] { grid-column: 1; grid-row: 3; font-size: 12px; color: #b9bbae; margin: 0; }
-  .learning-strip .progress-board__count { position: absolute; top: 28px; right: 0; font-size: 11px; color: #b9bbae; font-weight: 400; margin: 0; }
-  .learning-strip .progress-board__bar { grid-column: 1 / -1; grid-row: 6; height: 2px; border: 0; border-radius: 0; margin: 20px 0 0; background: #505247; }
-  .learning-strip .progress-board__bar span { background: #dbb16b; }
-  .learning-strip [data-next-link] { grid-column: 2; grid-row: 2 / 4; border-radius: 0; background: #dbb16b; color: #24251f; box-shadow: none; min-width: 180px; align-self: center; padding: 15px 28px; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid #dbb16b; }
-  .learning-strip [data-next-link]:hover { background: #eee9df; border-color: #eee9df; transform: none; }
-  .learning-strip .learning-links { grid-column: 2; grid-row: 4; justify-content: flex-end; gap: 10px 20px; margin: 10px 0 0; font-size: 11px; }
-  .learning-strip .learning-links a { color: #deddd2; }
-  .learning-strip .learning-storage-note { grid-column: 1; grid-row: 4; color: #b9bbae; font-size: 11px; margin: 10px 0 0; }
-  @media (max-width: 680px) {
-    .learning-strip { display: flex; flex-direction: column; gap: 0; padding: 26px 0; }
-    .learning-strip h2 { grid-column: 1; grid-row: 2; font-size: 19px; max-width: 100%; }
-    .learning-strip .progress-board__count { position: static; margin: 14px 0 10px; }
-    .learning-strip .progress-board__bar { order: 0; margin: 0 0 20px; width: 100%; }
-    .learning-strip [data-next-link] { align-self: stretch; }
-    .learning-strip .learning-links { justify-content: flex-start; margin-top: 16px; }
-    .learning-strip .learning-storage-note { margin-top: 12px; }
+  .learning-start [hidden] { display: none !important; }
+  .learning-start { min-width: 0; }
+  .learning-start .learning-storage-note { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+  .learning-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .learning-intro { margin: 0 0 24px; }
+  .learning-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
+  .learning-previews figure { min-width: 0; margin: 0; border: 1px solid var(--hairline-2); border-radius: 12px; overflow: hidden; background: var(--panel); }
+  .learning-previews figcaption { display: grid; gap: 3px; padding: 14px 16px; }
+  .learning-previews figcaption strong { color: var(--cream); font-size: 17px; }
+  .learning-previews figcaption span { color: var(--ink-soft); font-size: 13px; }
+  .learning-example { display: grid; align-items: center; min-height: 176px; padding: 16px; }
+  .learning-example--slides { background: #e5dcc9; color: #322e27; }
+  .learning-slide { padding: 15px 16px; background: #faf6ed; border-left: 6px solid #b16c3a; }
+  .learning-slide span { display: block; color: #78533c; font-size: 11px; }
+  .learning-slide strong { display: block; margin: 6px 0; font-size: clamp(16px, 2vw, 23px); line-height: 1.15; }
+  .learning-slide ul { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; }
+  .learning-slide li { border-top: 1px solid #d1ba9f; padding-top: 4px; }
+  .learning-example--website { background: #b0bca9; color: #253d2f; }
+  .learning-website { background: #f9f5ea; border-radius: 5px; overflow: hidden; }
+  .learning-website small { display: flex; gap: 4px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 8px 12px; font-size: 10px; border-bottom: 1px solid #dce0d4; }
+  .learning-website div { min-height: 112px; padding: 14px 12px; background: #e5e8da; }
+  .learning-website strong { display: block; font-size: clamp(16px, 2vw, 23px); line-height: 1.18; }
+  .learning-website p { margin: 8px 0 0; color: #344a3a; font-size: 11px; }
+  .learning-example--blog { background: #ddc4ab; color: #443329; }
+  .learning-blog { padding: 14px 16px; background: #fff8ed; }
+  .learning-blog small { font-size: 10px; }
+  .learning-blog strong { display: block; margin: 6px 0; font-size: clamp(16px, 2vw, 22px); line-height: 1.2; }
+  .learning-blog p { color: #554439; font-size: 11px; line-height: 1.5; margin: 0; border-top: 1px solid #e5d1bd; padding-top: 7px; }
+  .learning-start--tutorials { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+  .learning-introduction, .learning-lesson { min-width: 0; }
+  .learning-introduction h1 { max-width: none; margin: 0 0 14px; font-size: clamp(34px, 4.5vw, 58px); line-height: 1.16; overflow-wrap: break-word; }
+  .learning-introduction p { margin: 0; max-width: 31ch; font-size: 18px; }
+  .learning-lesson { padding: 22px; border: 1px solid var(--hairline-2); border-radius: 12px; background: var(--panel); }
+  .learning-first-lesson h2 { margin-bottom: 10px; font-size: clamp(21px, 2.4vw, 29px); }
+  .learning-first-lesson p { margin: 0 0 20px; font-size: 16px; line-height: 1.6; }
+  .learning-lesson-actions { display: grid; justify-items: start; gap: 10px; min-width: 0; }
+  .learning-links { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 14px; }
+  .learning-links a { color: var(--cream); text-underline-offset: 3px; }
+  .learning-progress p { margin: 0 0 8px; font-size: 14px; color: var(--cream); font-weight: 700; }
+  .learning-progress__bar { height: 8px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--hairline-2); border-radius: 999px; }
+  .learning-progress__bar span { display: block; width: 0; height: 100%; background: var(--amber); }
+  :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-introduction h1 {
+    margin: 0; font-size: clamp(23px, 2.8vw, 34px); line-height: 1.25;
+  }
+  :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-lesson {
+    padding: 0; border: 0; background: none;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start;
+  }
+  @media (min-width: 760px) {
+    .learning-start--tutorials { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 36px; }
+    :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials {
+      grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start;
+    }
+    :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-lesson {
+      grid-template-columns: minmax(115px, 160px) minmax(0, auto); align-items: start;
+    }
+  }
+  @media (max-width: 640px) {
+    .learning-previews { grid-template-columns: minmax(0, 1fr); }
+    .learning-example { min-height: 148px; }
+    .learning-lesson { padding: 18px; }
+    .learning-introduction p { font-size: 17px; }
+    .learning-lesson-actions .btn { width: 100%; }
   }
 </style>

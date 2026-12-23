@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('Day 12 advances without a completion checkbox', async ({ page }) => {
   await page.goto('/tutorials/day-12/');
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: '개인정보 없는 1분 직접 녹음 준비하기' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '개인정보 없이 1분 녹음하기' })).toBeVisible();
   await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
   await expect(page.getByText('이 행동을 마쳤습니다')).toHaveCount(0);
 });

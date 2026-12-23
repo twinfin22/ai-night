@@ -40,9 +40,9 @@ test('all 20 one-action routes open a usable lesson', async ({ page }) => {
 test('technical details and downloads stay in the coach immediately above navigation', async ({ page }) => {
   await page.goto('/tutorials/day-13/');
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByText('안 보여요 · 보충 설명')).toBeVisible();
+  await expect(page.getByText('화면이 다르게 보이나요?')).toBeVisible();
   await expect(page.locator('[data-support-details] + footer [data-next]')).toBeVisible();
-  await expect(page.getByRole('button', { name: '프롬프트 복사하기' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: '복사하기' })).toBeEnabled();
   await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
 
   await page.goto('/tutorials/day-18/');
@@ -78,13 +78,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
     await expect(page.locator('[data-time]')).toHaveText('30분 + 선택 10분');
     await page.getByRole('button', { name: '다음' }).click();
-    await expect(page.getByRole('heading', { name: '선택 심화: 내 글 합격 검사기 만들기' })).toBeVisible();
-    await expect(page.getByText('기존 글 세 개가 없으면 이 선택 심화는 건너뛰고 회고로 넘어가도 됩니다.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '선택 실습. 블로그 글 채점하고 고치기' })).toBeVisible();
+    await expect(page.getByText('비교할 만한 기존 글 세 개가 없으면 이 실습은 건너뛰고 회고로 넘어가도 돼요.', { exact: false })).toBeVisible();
     await expect(page.getByRole('link', { name: /참고 원문/ })).toContainText('100 School · 2026-07-27 확인');
     await expect(page.locator('[data-progress-label]')).toHaveText('10 / 11');
 
-    await page.getByRole('button', { name: '프롬프트 복사하기' }).click();
-    await expect(page.getByRole('button', { name: '프롬프트 복사됨' })).toBeVisible();
+    await page.getByRole('button', { name: '복사하기' }).click();
+    await expect(page.getByRole('button', { name: '복사했어요' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('잘된 블로그 글 3개');
 
     await page.getByRole('button', { name: '다음' }).click();
@@ -110,3 +110,57 @@ test('invalid saved positions recover and Day 20 completion remains deduplicated
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ainight.done'))).toBe('[19,20]');
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('ainight.completed'))).toBe('20');
 });
+
+for (const app of ['codex', 'claude']) {
+  for (const os of ['macos', 'windows']) {
+    test(`Day 1 opens only the selected ${app}/${os} instructions`, async ({ page }) => {
+      await page.goto('/tutorials/day-01/');
+      await page.locator(`input[name="app"][value="${app}"]`).check();
+      await page.locator(`input[name="os"][value="${os}"]`).check();
+      await page.locator('[data-start]').click();
+      const position = () => page.evaluate(key => JSON.parse(localStorage.getItem('ainight.position') ?? '{}')[key], `1.${app}`);
+      const next = page.locator('[data-next]');
+      await next.click();
+      await next.click();
+      await expect.poll(position).toBe(`d01-${app}-download`);
+      const imageButton = page.locator('[data-image-open]');
+      await expect(imageButton).toBeVisible();
+      await imageButton.click();
+      const dialog = page.getByRole('dialog', { name: '참고 화면 크게 보기' });
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole('button', { name: '참고 화면 닫기' }).click();
+      await expect(dialog).toBeHidden();
+      await expect(imageButton).toBeFocused();
+      for (let step = 0; step < 3; step += 1) await next.click();
+      await expect.poll(position).toBe(`d01-folder-${os}`);
+      await next.click();
+      await next.click();
+      await expect.poll(position).toBe(`d01-${app}-open-folder`);
+      for (let step = 0; step < 3; step += 1) await next.click();
+      await expect.poll(position).toBe('d01-finish');
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ainight.done') ?? '[]'))).toEqual([]);
+      await next.click();
+      await expect(page).toHaveURL(/\/tutorials\/$/);
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ainight.done') ?? '[]'))).toEqual([1]);
+    });
+  }
+}
+
+for (const mode of ['scheduled', 'manual']) {
+  test(`Day 5 keeps the ${mode} branch and its saved choice`, async ({ page }) => {
+    await page.goto('/tutorials/day-05/');
+    await page.locator('input[name="app"][value="claude"]').check();
+    await page.locator('input[name="os"][value="windows"]').check();
+    await page.locator('[data-start]').click();
+    const next = page.locator('[data-next]');
+    await next.click();
+    await expect(next).toBeDisabled();
+    await page.locator(`input[data-control="d05-run-mode"][value="${mode}"]`).check();
+    await page.reload();
+    await expect(page.locator(`input[data-control="d05-run-mode"][value="${mode}"]`)).toBeChecked();
+    await expect(next).toBeEnabled();
+    await next.click();
+    const expected = mode === 'scheduled' ? 'd05-open-claude' : 'd05-capability';
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ainight.position') ?? '{}')['5.claude'])).toBe(expected);
+  });
+}

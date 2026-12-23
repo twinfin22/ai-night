@@ -132,12 +132,13 @@ const progress = source('src/lib/tutorial-progress.ts');
 const has = (text, needle, label) => assert(text.includes(needle), label);
 
 has(component, 'data-help-dialog', 'Help dialog markup is missing');
-has(component, 'maxlength="2000"', 'Help question length limit is missing');
-has(component, "type: 'tutorial'", 'Help form does not identify tutorial requests');
+has(component, 'href={CONTACT_MAILTO}', 'Tutorial email link is missing');
+has(component, 'href={INSTAGRAM_DM}', 'Tutorial Instagram link is missing');
+assert(!component.includes('<form'), 'Tutorial help must not submit a contact form');
 has(component, "helpDialog?.addEventListener('close'", 'Help dialog close handling is missing');
 has(component, 'helpReturnFocus?.focus()', 'Help dialog does not return focus to its trigger');
 has(component, "'결과를 확인하고 수업 완료'", 'Explicit completion button label is missing');
-has(component, 'if (!markTutorialComplete(localStorage, day))', 'Completion is not saved from the final action');
+has(component, 'if (!markTutorialComplete(local, day))', 'Completion is not saved from the final action');
 has(contact, "const DEFAULT_TO = 'hello@ai-night.study';", 'Tutorial recipient is not fixed server-side');
 has(contact, 'to: [DEFAULT_TO]', 'Tutorial request accepts a client-controlled recipient');
 has(contact, 'reply_to: email', 'Tutorial request does not set the learner reply address');

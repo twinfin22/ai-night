@@ -75,7 +75,7 @@ export type Week2Page = {
 export type Week2TutorialDay = {
   day: number;
   week: 2;
-  theme: '시키기';
+  theme: '문서와 홈페이지 만들기';
   title: string;
   subtitle: string;
   totalScreens: string;
@@ -94,55 +94,55 @@ export const week2DayMetadata = [
     "day": 6,
     "label": "Day 6",
     "title": "AI에게 일을 잘 맡기는 2가지 원칙",
-    "subtitle": "① 명확하게 지시 내리기\n② AI가 ‘스스로’ 틀린 점을 찾아 고치게 하기",
+    "subtitle": "AI에 일을 맡길 때 지켜야 할 두 가지 원칙을 배워요. 원하는 결과를 알려 주고 AI가 틀린 점을 찾아 고치게 해요.",
     "totalScreens": "10",
     "time": "30분",
-    "outcome": "내 업무용 작업 계약→검사·수정 재사용 프롬프트 1개 + 저장 규칙 1개",
-    "flow": "반복 업무 고르기 → 작업 계약 만들기 → 계획 승인하기 → 검사·수정하기 → 재사용 규칙 저장하기",
+    "outcome": "내 업무에 맞는 요청문 1개와 저장해 둘 규칙 1개",
+    "flow": "반복 업무 고르기 → 작업 기준 정하기 → 계획 승인하기 → 검사하고 고치기 → 다음에 쓸 규칙 저장하기",
     "retroStorage": "ai-study/daily_retro.md · Day 6만 갱신"
   },
   {
     "day": 7,
     "label": "Day 7",
     "title": "표를 보고서로, 문서를 슬라이드로",
-    "subtitle": "스프레드시트를 구글 문서로 바꾸거나, 멋진 프레젠테이션 슬라이드를 만들어보세요",
+    "subtitle": "스프레드시트 같은 원본 파일을 Google Docs 문서나 5장 슬라이드로 만들어 봐요.",
     "totalScreens": "7 (4A/4B 중 택1)",
     "time": "30분",
     "outcome": "5장 슬라이드 또는 Google Docs 문서 1개",
-    "flow": "결과물 정하기 → 파일 첨부 → 선택한 형식 제작 → 질문 답변 → 원본 대조",
+    "flow": "결과물 정하기 → 파일 첨부 → 고른 형식으로 제작하기 → 질문 답하기 → 원본과 비교하기",
     "retroStorage": "ai-study/daily_retro.md · Day 7만 갱신"
   },
   {
     "day": 8,
     "label": "Day 8",
-    "title": "웹사이트 만들기1: 계획 세우기",
-    "subtitle": "머릿속 아이디어를 AI와 정리해 계획서(PLAN.md)를 만들어요",
+    "title": "웹사이트 만들기 1: 계획 세우기",
+    "subtitle": "AI의 질문에 답하며 홈페이지 계획서(PLAN.md)를 만들어요.",
     "totalScreens": "6",
     "time": "30분",
     "outcome": "내가 승인한 PLAN.md",
-    "flow": "AI 인터뷰 → 질문 답변 → 수정안 선택 → 최종 PLAN.md 저장",
+    "flow": "AI 질문 듣기 → 질문에 답하기 → 수정안 고르기 → 최종 PLAN.md 저장하기",
     "retroStorage": "ai-study/daily_retro.md · Day 8만 갱신"
   },
   {
     "day": 9,
     "label": "Day 9",
-    "title": "웹사이트 만들기2: 계획서를 홈페이지로 바꾸기",
-    "subtitle": "디자인을 고른 뒤 AI에게 제작을 맡기고 잘 만들어졌는지 검토해보세요",
+    "title": "웹사이트 만들기 2: 계획서를 홈페이지로 바꾸기",
+    "subtitle": "디자인을 고르고 AI에 제작을 맡겨요. 휴대폰과 컴퓨터에서 결과를 확인해요.",
     "totalScreens": "6",
     "time": "30분",
-    "outcome": "휴대폰·컴퓨터 검사를 마친 웹사이트",
-    "flow": "디자인 선택 → 제작 → 두 화면 검사 → 직접 눌러보기",
+    "outcome": "휴대폰과 컴퓨터에서 확인한 홈페이지",
+    "flow": "디자인 고르기 → 홈페이지 만들기 → 두 화면 확인하기 → 직접 눌러 보기",
     "retroStorage": "ai-study/daily_retro.md · Day 9만 갱신"
   },
   {
     "day": 10,
     "label": "Day 10",
-    "title": "웹사이트 만들기3: 내 홈페이지 세상에 공개하기",
-    "subtitle": "GitHub에 저장하고 Vercel에 올려 웹사이트 주소를 만들고, 주변에 공유해보세요",
+    "title": "웹사이트 만들기 3: 내 홈페이지 세상에 공개하기",
+    "subtitle": "GitHub에 홈페이지를 저장해요. 공개해도 괜찮다면 Vercel로 공개 주소를 만들어 공유를 준비해요.",
     "totalScreens": "9",
     "time": "30분",
-    "outcome": "공개 주소 + QR 코드 + 비밀정보가 제외된 저장소",
-    "flow": "GitHub 저장 → Vercel 배포 → 공개 주소 검사 → QR 만들기",
+    "outcome": "비밀정보를 뺀 저장소와 공개 주소·QR 코드(공개를 승인한 경우), 또는 미리보기와 다음 작업 위치",
+    "flow": "GitHub에 저장하기 → 승인 후 Vercel에 공개하기 → 주소 확인하기 → QR 코드 만들기",
     "retroStorage": "ai-study/daily_retro.md · Day 10만 갱신"
   }
 ] as const;
@@ -798,41 +798,154 @@ const pageView = (record: Week2SourceRecord): Week2Page['view'] => {
 
 const checkedAt = '2026-07-16';
 const pageOverrides: Record<string, Partial<Week2Page>> = {
-  'd06-action-07': {
-    action: '새 대화 또는 보조 AI에 검토 프롬프트를 보냅니다.',
-    supporting: '새 대화 또는 보조 AI는 조사·검토를 따로 맡는 작은 작업자입니다. 같은 파일 동시 편집은 피합니다.',
+  'd06-action-01': {
+    description: 'AI에게 일을 부탁하기 전에 어떤 업무인지, 누가 결과를 받아 볼지, 어떤 결과가 필요한지 정해요. 다음 단계에서 이 한 문장을 사용해요.',
+    action: '“[업무]를 해서 [받을 사람]에게 [결과]를 준다” 모양으로 한 줄을 써요.',
   },
-  'd07-choice-output': {
-    action: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]을 한 줄로 완성합니다.',
-    replacementText: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]',
-    supporting: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]',
+  'd06-action-02': {
+    description: 'AI에 원하는 결과, 참고할 내용, 지켜야 할 조건, 일이 끝났다고 판단할 기준을 알려 주세요. 네 칸을 채우면 AI가 빈 곳을 추측할 일이 줄어요.',
+    action: '강조된 네 칸에 내 상황을 넣고 요청문을 보내요.',
+    supporting: '무엇을 만들지, 어떤 자료를 쓸지, 지킬 조건과 언제 끝낼지 정하는 약속을 작업 계약이라고 해요.',
+  },
+  'd06-action-03': {
+    description: '빠진 정보가 있으면 바로 일을 시작하지 말고 AI가 먼저 질문하게 해요. 한 번에 하나씩 묻도록 요청하세요.',
+    action: '요청문을 보내고 AI의 질문에 직접 답해요.',
+  },
+  'd06-action-04': {
+    description: '여러 단계가 필요한 일은 AI가 어떤 순서로 할지 계획을 먼저 받아 봐요. 계획을 읽고 괜찮을 때만 시작하도록 승인하세요.',
+    action: '계획을 요청하고 내용을 확인한 뒤 승인해요.',
+    supporting: '작은 수정은 계획 없이 바로 해도 돼요.',
+  },
+  'd06-action-05': {
+    description: '첫 결과가 나오면 처음에 정한 완료 기준으로 검사하게 해요. 문제를 고친 뒤에는 같은 기준으로 다시 확인하게 하세요.',
+    action: '첫 결과를 검사하고 고친 뒤 다시 검사해 달라고 요청해요.',
+  },
+  'd06-action-06': {
+    description: '결과물에 맞는 방법으로 직접 확인하세요. 문서는 원문과 비교하고 웹사이트는 실제로 열어 보고 코드는 테스트해요.',
+    action: '내 업무에 맞는 검사 도구 하나를 실행해요.',
+    supporting: 'Playwright는 브라우저에서 실제 화면과 동작을 검사하는 도구예요.',
+  },
+  'd06-action-07': {
+    description: '결과를 만든 대화와 별개로 새 대화를 열어 검토를 부탁해요. 앞선 설명을 듣지 않은 AI도 빠진 점을 찾아내는지 확인하세요.',
+    action: '새 대화 또는 보조 AI에 검토 요청문을 보내요.',
+    supporting: '새 대화 또는 보조 AI에 조사와 검토를 따로 맡길 수 있어요. 두 AI가 같은 파일을 동시에 고치지 않게 하세요.',
+  },
+  'd06-action-08': {
+    description: '오늘 잘된 요청문과 확인 방법을 다음에도 쓸 수 있게 남겨요. 말투와 꼭 확인할 것, 하지 않을 일, 끝났다고 볼 기준을 적어 둬요.',
+    action: '초안을 확인하고 저장을 승인해요.',
+    supporting: 'Codex라면 현재 작업 폴더의 AGENTS.md에 규칙을 남겨요. Claude Cowork에서는 지금 쓰는 프로젝트의 Project instructions를 사용해요.',
+  },
+  'd06-start': {
+    flow: ['반복 업무 고르기', '작업 기준 정하기', '계획 승인하기', '검사하고 고치기', '다음에 쓸 규칙 저장하기'],
+    description: '오늘은 AI에게 일을 맡기기 전에 기준을 정하고 받은 결과를 다시 확인하는 방법을 배워요. 내 업무에 쓸 요청문과 저장 규칙도 하나씩 만들어요.',
+    outcome: '내 업무에 맞는 요청문 1개와 저장해 둘 규칙 1개',
   },
   'd07-action-02': {
-    action: '첨부한 원본 파일에서 개인정보를 가린 사본을 첨부하고 프롬프트를 보냅니다.',
+    description: '원본에서 이름, 전화번호, 주소 같은 개인정보를 가린 사본을 준비해요. 원본을 바꾸지 않도록 AI에게 먼저 읽기만 해 달라고 하세요.',
+    supporting: '가릴 정보: 이름·전화번호·주소·계좌번호·고객 식별 정보',
+    action: '개인정보를 가린 원본 파일의 사본을 첨부하고 요청문을 보내요.',
     prompt: '첨부한 원본 파일의 개인정보를 가린 사본을 읽기만 해줘. 아직 원본을 수정하거나 새 파일을 만들지 말고, 개인정보나 확인하기 어려운 값이 있으면 먼저 알려줘.',
   },
-  'd07-action-slides': {
-    prompt: '먼저 현재 사용할 수 있는 슬라이드·프레젠테이션 도구 이름을 알려줘. 없는 도구 이름을 지어내지 마.\n첨부한 원본 파일을 5장 슬라이드 초안으로 아래 순서에 맞춰 구성해줘.\n1장 제목\n2장 핵심 현황\n3장 문제\n4장 제안\n5장 다음 행동\n원문에 없는 숫자는 ‘확인 필요’로 표시해. 먼저 5장 슬라이드 목차만 보여주고 내 승인 후 제작해줘.',
-  },
-  'd07-action-docs': {
-    prompt: '먼저 현재 Google Drive·Docs에 연결되어 있는지 확인해줘. 연결되어 있으면 첨부한 원본 파일을 읽고 [주간 보고서/회의 후 할 일표/고객 문의 정리] 중 내가 고른 양식의 Google Docs 문서 초안을 만들어줘. 연결되어 있지 않으면 Google Docs에 그대로 붙일 완성형 문서 초안을 화면에 보여줘.\n핵심 수치·변화·확인 필요·다음 행동을 구분하고, 원본에 없는 내용은 추측하지 마. 저장하기 전 내 승인을 받아줘.',
+  'd07-action-04': {
+    description: 'AI가 꼭 필요한 내용만 한 번에 하나씩 묻게 해요. 모르는 내용은 \'확인 필요\'로 남긴 뒤 만들 내용을 보고 승인하세요.',
+    action: '질문에 직접 답하고 만들 내용을 승인해요.',
   },
   'd07-action-05': {
+    action: '원본과 비교해 다른 부분을 고치고 다시 확인해 달라고 요청해요.',
     title: '5장 슬라이드 또는 Google Docs 문서를 원본과 비교하기',
     description: '5장 슬라이드 또는 Google Docs 문서의 제목, 숫자, 이름, 날짜, 링크가 첨부한 원본 파일과 같은지 하나씩 확인해요. 다른 부분만 고치고, 고친 뒤에는 파일이 깨지지 않았는지도 다시 살펴봐요.',
     prompt: '5장 슬라이드 또는 Google Docs 문서의 제목·숫자·이름·날짜·링크를 첨부한 원본 파일과 대조해. 원본과 다른 값은 그 값만 원본 기준으로 고치고, 확인하지 못한 항목은 ‘확인 필요’로 남겨줘. 수정 후 파일을 다시 열어 표·글자·이미지가 깨지지 않았는지 확인하고 마지막에 대조표를 보여줘.',
   },
+  'd07-action-docs': {
+    action: 'Google Docs 문서를 골랐다면 양식을 선택하고 요청문을 보내요.',
+    prompt: '먼저 현재 Google Drive·Docs에 연결되어 있는지 확인해줘. 연결되어 있으면 첨부한 원본 파일을 읽고 [주간 보고서/회의 후 할 일표/고객 문의 정리] 중 내가 고른 양식의 Google Docs 문서 초안을 만들어줘. 연결되어 있지 않으면 Google Docs에 그대로 붙일 완성형 문서 초안을 화면에 보여줘.\n핵심 수치·변화·확인 필요·다음 행동을 구분하고, 원본에 없는 내용은 추측하지 마. 저장하기 전 내 승인을 받아줘.',
+  },
+  'd07-action-slides': {
+    description: '원본을 바탕으로 5장 슬라이드 목차를 먼저 받아 봐요. 원본에 없는 숫자는 확인이 필요하다고 표시하게 해요. 목차가 맞는지 확인한 뒤 제작을 승인하세요.',
+    action: '슬라이드를 골랐다면 요청문을 보내요.',
+    supporting: 'Claude Design과 Codex 프레젠테이션 도구는 실제 화면에 보이는 기능만 사용하세요.',
+    prompt: '먼저 현재 사용할 수 있는 슬라이드·프레젠테이션 도구 이름을 알려줘. 없는 도구 이름을 지어내지 마.\n첨부한 원본 파일을 5장 슬라이드 초안으로 아래 순서에 맞춰 구성해줘.\n1장 제목\n2장 핵심 현황\n3장 문제\n4장 제안\n5장 다음 행동\n원문에 없는 숫자는 ‘확인 필요’로 표시해. 먼저 5장 슬라이드 목차만 보여주고 내 승인 후 제작해줘.',
+  },
+  'd07-choice-output': {
+    description: '슬라이드와 문서 중 하나를 골라요. 어떤 원본으로 만들지, 누구에게 보여 줄지, 읽은 사람이 어떤 행동을 하길 바라는지도 정해요.',
+    action: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]을 한 줄로 적어요.',
+    replacementText: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]',
+    supporting: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]',
+  },
+  'd07-start': {
+    flow: ['만들 결과 정하기', '파일 첨부하기', '고른 형식으로 제작하기', '질문에 답하기', '원본과 비교하기'],
+  },
+  'd08-action-01': {
+    action: '요청문을 복사해 AI에 보내요.',
+  },
+  'd08-action-02': {
+    action: '최대 5개 질문에 하나씩 직접 답해요.',
+  },
+  'd08-action-03': {
+    action: '고칠 부분을 최대 3개 골라요.',
+  },
+  'd08-action-04': {
+    action: '요청문을 보내고 저장한 파일 경로를 확인해요.',
+  },
+  'd08-start': {
+    flow: ['AI와 이야기하기', '질문에 답하기', '수정안 고르기', '최종 PLAN.md 저장하기'],
+  },
+  'd09-action-01': {
+    action: '두 디자인 중 하나를 골라요.',
+    supporting: 'Claude Design에서는 왼쪽 대화창에 요청을 보내고 오른쪽 캔버스에서 디자인 결과를 확인해요.',
+  },
+  'd09-action-02': {
+    action: '요청문을 보내고 내 컴퓨터의 미리 보기를 열어 봐요.',
+    supporting: 'Codex를 쓴다면 ChatGPT 입력칸에 @를 입력하고 Sites를 고르세요. @Sites에 같은 요청문을 보내요.',
+  },
+  'd09-action-03': {
+    action: '요청문을 보내 검사하고 다시 확인해 달라고 해요.',
+    supporting: '화면과 동작이 원하는 대로 나오는지 확인하는 품질 점검을 QA라고 해요.',
+  },
+  'd09-action-04': {
+    action: '불편한 점 하나를 적거나 ‘수정 없음’으로 승인해요.',
+  },
+  'd09-start': {
+    flow: ['디자인 고르기', '홈페이지 만들기', '휴대폰과 컴퓨터에서 확인하기', '직접 눌러 보기'],
+    outcome: '휴대폰과 컴퓨터에서 확인한 홈페이지',
+  },
   'd10-action-01': {
+    action: 'GitHub 홈 화면까지 들어가요.',
+    supporting: '무료 계정으로도 실습할 수 있어요.',
     officialLinks: [
-      { label: 'GitHub 가입', href: 'https://github.com/signup', publisher: 'GitHub', verifiedAt: checkedAt, accessNote: '가입·로그인과 이메일 인증은 내가 직접 합니다.' },
-      { label: 'GitHub 로그인', href: 'https://github.com/login', publisher: 'GitHub', verifiedAt: checkedAt, accessNote: '비밀번호와 2단계 인증 코드는 채팅에 입력하지 않습니다.' },
+      { label: 'GitHub 가입', href: 'https://github.com/signup', publisher: 'GitHub', verifiedAt: checkedAt, accessNote: '가입이나 로그인, 이메일 인증은 직접 하세요.' },
+      { label: 'GitHub 로그인', href: 'https://github.com/login', publisher: 'GitHub', verifiedAt: checkedAt, accessNote: '비밀번호와 2단계 인증 코드는 채팅에 입력하지 마세요.' },
     ],
   },
   'd10-action-02': {
+    action: 'Vercel 대시보드까지 들어가요.',
+    supporting: '나중에 GitHub 설정에서 연결 권한을 해제할 수 있어요.',
     officialLinks: [
-      { label: 'Vercel 로그인', href: 'https://vercel.com/login', publisher: 'Vercel', verifiedAt: checkedAt, accessNote: 'GitHub 연결 권한은 내가 직접 확인합니다.' },
-      { label: 'Vercel Dashboard', href: 'https://vercel.com/dashboard', publisher: 'Vercel', verifiedAt: checkedAt, accessNote: '로그인 후 내 대시보드에서만 작업합니다.' },
+      { label: 'Vercel 로그인', href: 'https://vercel.com/login', publisher: 'Vercel', verifiedAt: checkedAt, accessNote: 'GitHub 연결 권한은 직접 확인하세요.' },
+      { label: 'Vercel Dashboard', href: 'https://vercel.com/dashboard', publisher: 'Vercel', verifiedAt: checkedAt, accessNote: '로그인한 뒤 내 대시보드에서만 작업하세요.' },
     ],
+  },
+  'd10-action-03': {
+    action: '공개 또는 비공개를 고르고 올릴 파일을 승인해요.',
+  },
+  'd10-action-04': {
+    action: 'Deploy 버튼을 누르기 직전까지만 진행해요.',
+  },
+  'd10-action-05': {
+    title: '공개 전 확인을 마치고 Deploy 누르기',
+    action: '네 항목을 확인하고 내가 승인할 때만 Deploy를 눌러요.',
+  },
+  'd10-action-06': {
+    action: '요청문을 보내 검사하고 필요한 부분을 고친 뒤 다시 확인해 달라고 해요.',
+  },
+  'd10-action-07': {
+    description: '실제로 공개된 주소일 때만 QR 코드를 만들어요. 함께 보낼 짧은 소개 문구도 준비하고, 아직 메시지를 보내지 마세요. 미리보기 주소에는 QR 코드를 만들지 않아요.',
+    action: 'QR 코드를 휴대폰 카메라로 한 번 읽어요.',
+  },
+  'd10-start': {
+    flow: ['계정과 자료 준비하기', '공개 범위 확인하기', '공개를 승인하기', '공개 주소 확인하기', 'QR 코드와 수정 방법 확인하기'],
+    outcome: '공개를 승인했다면 공개 주소와 QR 코드, 중단했다면 미리보기와 다음 작업 위치',
+    description: '오늘은 만든 홈페이지를 GitHub에 저장해요. 공개 범위를 확인하고 내가 승인한 경우에만 Vercel로 공개하세요. 중단하면 미리보기와 나중에 이어 할 작업 위치만 남기고 공개 완료로 표시하지 않아요.',
   },
 };
 
@@ -842,8 +955,8 @@ const toPage = (record: Week2SourceRecord): Week2Page => {
     ? {
         key: 'output-format' as const,
         options: [
-          { value: 'slides' as const, label: '5장 슬라이드', description: '원본을 5장 슬라이드로 만듭니다.' },
-          { value: 'docs' as const, label: 'Google Docs 문서', description: '원본을 Google Docs 문서로 만듭니다.' },
+          { value: 'slides' as const, label: '5장 슬라이드', description: '원본을 5장 슬라이드로 만들어요.' },
+          { value: 'docs' as const, label: 'Google Docs 문서', description: '원본을 Google Docs 문서로 만들어요.' },
         ],
       }
     : undefined;
@@ -859,7 +972,7 @@ const toPage = (record: Week2SourceRecord): Week2Page => {
     view: pageView(record),
     title: record.headline,
     description: record.description,
-    action: record.action,
+    action: record.sourceKind === 'RETRO' ? '회고 요청문을 보내고 세 질문에 직접 답해요.' : record.action,
     ...(record.flow ? { flow: record.flow.split(' → ') } : {}),
     ...(record.outcome ? { outcome: record.outcome } : {}),
     prompt: record.prompt,
@@ -879,7 +992,7 @@ const toPage = (record: Week2SourceRecord): Week2Page => {
 export const week2Days: readonly Week2TutorialDay[] = week2DayMetadata.map((metadata) => ({
   ...metadata,
   week: 2,
-  theme: '시키기',
+  theme: '문서와 홈페이지 만들기',
   status: 'ready',
   appTrack: 'unified',
   experience: 'one-action',

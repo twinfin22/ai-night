@@ -3,9 +3,10 @@ import { expect, test } from '@playwright/test';
 const email = 'mailto:hey@ai-night.study';
 const instagram = 'https://ig.me/m/ai.yahak';
 
-test('contact page offers exactly email and Instagram DM', async ({ page }) => {
-  await page.goto('/contact/');
-  const main = page.getByRole('main');
+test('home contact section offers exactly email and Instagram DM', async ({ page }) => {
+  await page.goto('/#form');
+  await expect(page).toHaveURL(/\/#form$/);
+  const main = page.locator('#form');
   await expect(main.getByRole('link')).toHaveCount(2);
   await expect(main.getByRole('link', { name: '이메일 보내기' })).toHaveAttribute('href', email);
   await expect(main.getByRole('link', { name: /인스타그램 DM 보내기/ })).toHaveAttribute('href', instagram);

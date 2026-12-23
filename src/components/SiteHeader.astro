@@ -1,43 +1,70 @@
 ---
 interface Props {
-  current?: 'tutorials' | 'about' | 'contact';
+  current?: 'tutorials';
 }
 const { current } = Astro.props;
-const links = [
-  { id: 'tutorials', href: '/tutorials/', label: '튜토리얼' },
-  { id: 'about', href: '/about/', label: 'AI 야학 소개' },
-  { id: 'contact', href: '/contact/', label: '문의하기' },
-];
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
     <a href="/" class="site-header__brand" aria-label="AI 야학 홈">
-      <img src="/favicon.svg" alt="" width="34" height="34" />
-      <span>AI 야학</span>
+      <img src="/favicon.svg" alt="" width="40" height="40" />
     </a>
     <nav aria-label="주 메뉴">
-      {links.map((link) => (
-        <a href={link.href} aria-current={current === link.id ? 'page' : undefined}>{link.label}</a>
-      ))}
+      <a href="/tutorials/" aria-current={current === 'tutorials' ? 'page' : undefined}>튜토리얼</a>
+      <a href="/#studio">현장 사례</a>
+      <a class="site-header__contact" href="/#form">문의하기</a>
     </nav>
   </div>
 </header>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid #505247; background: #24251f; }
-  .site-header__inner { max-width: 1356px; margin: auto; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .site-header__brand { display: inline-flex; align-items: center; gap: 9px; color: var(--cream); text-decoration: none; font-weight: 600; font-size: 24px; letter-spacing: -.04em; white-space: nowrap; }
-  .site-header__brand img { width: 28px; height: 28px; border-radius: 0; }
-  nav { display: flex; align-items: center; gap: 36px; }
-  nav a { color: #dbd9ce; font-size: 13px; text-decoration: none; white-space: nowrap; padding: 8px 0; }
-  nav a:hover, nav a[aria-current='page'] { color: #dbb16b; }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--bg);
+  }
+  .site-header__inner {
+    height: calc(var(--site-header-height) - 1px);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .site-header__brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .site-header__brand img { width: 40px; height: 40px; }
+  nav { display: flex; align-items: center; gap: 30px; }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--cream);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a:hover, nav a[aria-current='page'] { color: var(--amber); }
   nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 7px; }
-  a:focus-visible { outline: 2px solid #dbb16b; outline-offset: 5px; border-radius: 2px; }
-  @media (max-width: 560px) {
-    .site-header__inner { flex-wrap: wrap; gap: 8px; padding: 14px 24px 10px; }
-    .site-header__brand { font-size: 20px; }
-    nav { width: 100%; justify-content: space-between; gap: 12px; }
-    nav a { font-size: 12px; }
+  nav .site-header__contact {
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  nav .site-header__contact:hover { background: var(--cream); color: var(--bg); }
+  a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  @media (max-width: 640px) {
+    .site-header__inner { padding: 0 14px; gap: 10px; }
+    .site-header__brand img { width: 36px; height: 36px; }
+    nav { gap: 12px; }
+    nav a { font-size: 14px; }
+    nav .site-header__contact { padding: 0 12px; }
   }
 </style>
