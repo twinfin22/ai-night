@@ -58,6 +58,7 @@ for (const state of states) {
     const curriculum = page.locator('#modules ol[aria-label="4주 커리큘럼"]');
     await expect(curriculum).toHaveCount(1);
     await expect(curriculum).toBeHidden();
+    await expect(page.locator('#hero').getByRole('link', { name: '튜토리얼 보기' })).toHaveAttribute('href', '/tutorials/');
     const homeLink = page.locator('[data-next-link]');
     await expect(homeLink).toHaveText('튜토리얼 바로가기');
     await expect(homeLink).toHaveAttribute('href', '/tutorials/');
@@ -106,18 +107,73 @@ test('홈 순서와 메뉴', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: '주 메뉴' });
   await expect(nav.getByRole('link')).toHaveText(['튜토리얼', '현장 사례', '문의하기']);
+  await expect(nav.getByRole('link', { name: '튜토리얼' })).toHaveAttribute('href', '/tutorials/');
+  await expect(nav.getByRole('link', { name: '문의하기', exact: true })).toHaveAttribute('href', '/#form');
   await expect(page.locator('.site-header__brand img')).toHaveAttribute('src', '/favicon.svg');
   await expect(page.locator('.site-header__brand')).toHaveText('');
   expect(await page.locator('main > section').evaluateAll(nodes => nodes.map(n => n.id)))
-    .toEqual(['hero', 'modules', 'outputs', 'studio', 'voices', 'form']);
-  await expect(page.locator('#hero img')).toHaveAttribute('src', '/assets/photo_2026-05-29_18-47-27.jpg');
-  await expect(page.locator('#studio #expertise')).toHaveCount(1);
-  await expect(page.locator('#voices blockquote')).toHaveCount(4);
+    .toEqual(['hero', 'modules', 'outputs', 'studio', 'expertise', 'voices', 'form']);
+  await expect(page.locator('#hero img')).toHaveAttribute('src', '/assets/ai-yahak-metal-room-session.webp');
+  await expect(page.getByRole('link', { name: '강의 문의하기' })).toHaveText('강의 문의하기 ↘');
+  await expect(page.locator('#studio')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await nav.getByRole('link', { name: '현장 사례' }).click();
   await expect(page).toHaveURL(/\/#studio$/);
   await expect.poll(() => page.locator('#studio').evaluate(el =>
     el.getBoundingClientRect().top >= document.querySelector('.site-header')!.getBoundingClientRect().bottom - 1
   )).toBe(true);
+});
+
+test('교육 주제를 펼치면 결과물 예시가 보여요', async ({ page }) => {
+  await page.goto('/#outputs');
+  const topics = page.locator('#outputs details');
+  await expect(topics).toHaveCount(5);
+  const topic = topics.first();
+  const summary = topic.locator('summary');
+  await expect(topic.getByRole('list')).toBeHidden();
+  await summary.click();
+  await expect(topic.getByRole('list')).toBeVisible();
+  await expect(topic.getByRole('listitem')).toHaveCount(3);
+  await summary.click();
+  await expect(topic.getByRole('list')).toBeHidden();
+});
+
+test('강의 현장 사진 16장을 앞뒤로 넘겨 볼 수 있어요', async ({ page }) => {
+  await page.goto('/#studio');
+  const studio = page.locator('#studio');
+  const photos = studio.getByRole('img');
+  const counter = studio.locator('[data-image-count]');
+  await expect(photos).toHaveCount(16);
+  await expect(counter).toHaveText('1–3 / 16');
+  await expect(studio.locator('figcaption')).toHaveCount(0);
+  await expect(photos.first()).toBeInViewport();
+  await expect(photos.nth(2)).toBeInViewport({ ratio: 0.99 });
+  await expect(photos.nth(3)).not.toBeInViewport();
+  await studio.getByRole('button', { name: '다음 사진' }).click();
+  await expect(counter).toHaveText('2–4 / 16');
+  await expect(photos.first()).not.toBeInViewport();
+  await expect(photos.nth(1)).toBeInViewport();
+  await studio.getByRole('button', { name: '이전 사진' }).click();
+  await expect(counter).toHaveText('1–3 / 16');
+  await expect(photos.first()).toBeInViewport();
+});
+
+test('참여자 후기 4개를 한 번에 하나씩 보고 후기 전문을 펼칠 수 있어요', async ({ page }) => {
+  await page.goto('/#voices');
+  const voices = page.locator('#voices');
+  const quotes = voices.locator('blockquote');
+  await expect(quotes).toHaveCount(4);
+  await expect(voices.getByRole('figure')).toHaveCount(1);
+  await expect(quotes.first()).toBeVisible();
+  await voices.getByRole('button', { name: '다음 후기' }).click();
+  await expect(voices.locator('[data-quote-count]')).toHaveText('2 / 4');
+  await expect(quotes.first()).toBeHidden();
+  await expect(quotes.nth(1)).toBeVisible();
+  const current = voices.getByRole('figure');
+  const fullText = current.locator('details p');
+  await expect(fullText).toBeHidden();
+  await current.getByText('후기 전문').click();
+  await expect(fullText).toBeVisible();
+  await expect(fullText).toContainText(await quotes.nth(1).innerText());
 });
 
 test('common navigation and responsive layout stay usable on both entry pages', async ({ page }) => {

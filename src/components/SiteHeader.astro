@@ -13,7 +13,7 @@ const { current } = Astro.props;
     <nav aria-label="주 메뉴">
       <a href="/tutorials/" aria-current={current === 'tutorials' ? 'page' : undefined}>튜토리얼</a>
       <a href="/#studio">현장 사례</a>
-      <a class="site-header__contact" href="/#form">문의하기</a>
+      <a class:list={{ 'site-header__contact': current === 'tutorials' }} href="/#form">문의하기</a>
     </nav>
   </div>
 </header>

@@ -17,20 +17,21 @@ const fallback = readyLessons[0];
 >
   {presentation === 'home' ? (
     <>
-      <div data-new-only>
-        <p class="learning-intro">튜토리얼을 따라 내 자료로 보고서, 홈페이지, 블로그 글을 만들어 봐요.</p>
-        <ol class="learning-curriculum" role="list" aria-label="4주 커리큘럼">
-          {weeks.map((week) => (
-            <li class="learning-week">
-              <span class="learning-week__number">{week.week}주차</span>
-              <div>
-                <h3>{week.theme}</h3>
-                <p>{week.subtitle}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <div class="learning-heading">
+        <p class="kicker">4주 튜토리얼</p>
+        <h2 id="modules-title">내 일에 <span class="indent">AI 써보기</span></h2>
       </div>
+      <ol class="learning-curriculum" role="list" aria-label="4주 커리큘럼" data-new-only>
+        {weeks.map((week) => (
+          <li class="learning-week">
+            <span class="learning-week__number"><b>{week.week}</b>주차</span>
+            <div>
+              <h3>{week.theme}</h3>
+              <p>{week.subtitle}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
       <div class="learning-home-actions">
         <a class="btn btn--primary" href="/tutorials/" data-next-link>튜토리얼 보기</a>
         <p class="learning-storage-note" data-storage-note>진도는 지금 쓰는 브라우저에만 저장돼요.</p>
@@ -94,7 +95,14 @@ const fallback = readyLessons[0];
     const link = learningStart.querySelector<HTMLAnchorElement>('[data-next-link]');
 
     if (learningStart.dataset.presentation === 'home') {
-      if (hasRecords && link) link.textContent = '튜토리얼 바로가기';
+      if (hasRecords && link) {
+        link.textContent = '튜토리얼 바로가기';
+        const shortcut = document.querySelector<HTMLAnchorElement>('[data-curriculum-link]');
+        if (shortcut) {
+          shortcut.href = link.pathname;
+          shortcut.textContent = '튜토리얼 보기';
+        }
+      }
     } else if (hasRecords && link) {
       setText('[data-next-title]', progress.allDone ? '수업을 모두 마쳤어요' : `${next?.day}일차. ${next?.title}`);
       setText('[data-progress-text]', `${lessons.length}일 중 ${progress.done.length}일 완료`);
@@ -130,33 +138,51 @@ const fallback = readyLessons[0];
   .learning-start [hidden] { display: none !important; }
   .learning-start { min-width: 0; }
   .learning-start .learning-storage-note { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
-  .learning-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
-  .learning-home-actions .btn { min-height: 48px; }
-  .learning-intro { margin: 0 0 32px; max-width: 38em; font-size: clamp(17px, 1.8vw, 20px); line-height: 1.7; }
-  .learning-curriculum {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    margin: 0 0 32px;
-    border-block: 1px solid var(--hairline-2);
+  .learning-start--home { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; column-gap: 4%; }
+  .learning-heading .indent { display: block; margin-left: 14%; white-space: nowrap; }
+  .learning-home-actions { display: grid; justify-items: start; gap: 12px; align-self: center; }
+  .learning-home-actions .learning-storage-note { color: var(--ink-mute); font-size: 15px; }
+  .learning-curriculum { grid-column: 2; grid-row: 1 / 3; }
+  @media (min-width: 761px) {
+    .learning-curriculum:not([hidden]) + .learning-home-actions { margin-top: 2.2em; align-self: start; }
   }
   .learning-week {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: clamp(76px, 8vw, 130px) 1fr;
     align-items: start;
-    gap: 12px;
-    padding: 22px 0;
+    gap: 15px;
+    padding: 25px 0;
   }
-  .learning-week + .learning-week { border-top: 1px solid var(--hairline); }
+  .learning-week:first-child { padding-top: 0; }
+  .learning-week:last-child { padding-bottom: 0; }
+  .learning-week + .learning-week { border-top: 1px solid var(--hairline-2); }
   .learning-week__number {
-    color: var(--amber);
-    font-size: 14px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.5;
-    padding-top: 3px;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: clamp(16px, 1.35vw, 21px);
+    font-weight: 730;
+    letter-spacing: -.03em;
   }
-  .learning-week h3 { margin: 0 0 8px; font-size: clamp(20px, 2.1vw, 23px); line-height: 1.35; letter-spacing: -0.025em; }
-  .learning-week p { margin: 0; font-size: 16px; line-height: 1.65; }
+  .learning-week__number b { font-size: clamp(32px, 3.55vw, 60px); font-weight: 590; line-height: 1; letter-spacing: -.06em; }
+  .learning-week h3 { margin: 0 0 8px; font-size: clamp(22px, 1.9vw, 32px); font-weight: 775; line-height: 1.25; letter-spacing: -.035em; }
+  .learning-week p { margin: 0; max-width: 29em; }
+  @media (max-width: 960px) {
+    .learning-start--home { grid-template-columns: 2fr 3fr; }
+    .learning-heading .indent { margin-left: 5%; }
+  }
+  @media (max-width: 760px) {
+    .learning-start--home { display: block; }
+    .learning-heading .kicker { margin-bottom: 18px; }
+    .learning-heading .indent { display: inline; margin-left: 0; }
+    .learning-curriculum { margin-top: 32px; }
+    .learning-week { grid-template-columns: 61px 1fr; gap: 11px; padding: 20px 0; }
+    .learning-week__number { font-size: 15px; gap: 3px; }
+    .learning-week__number b { font-size: 27px; }
+    .learning-week h3 { font-size: 20px; }
+    .learning-week p { font-size: 16px; }
+    .learning-home-actions { margin-top: 30px; }
+  }
   .learning-start--tutorials { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
   .learning-introduction, .learning-lesson { min-width: 0; }
   .learning-introduction h1 { max-width: none; margin: 0 0 14px; font-size: clamp(34px, 4.5vw, 58px); line-height: 1.16; overflow-wrap: break-word; }
@@ -185,24 +211,6 @@ const fallback = readyLessons[0];
     :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-lesson {
       grid-template-columns: minmax(115px, 160px) minmax(0, auto); align-items: start;
     }
-  }
-  @media (min-width: 640px) {
-    .learning-curriculum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .learning-week { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 26px 24px; }
-    .learning-week:nth-child(odd) { padding-left: 0; }
-    .learning-week:nth-child(even) { border-left: 1px solid var(--hairline); padding-right: 0; }
-    .learning-week:nth-child(2) { border-top: 0; }
-  }
-  @media (min-width: 1000px) {
-    .learning-curriculum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .learning-week:nth-child(n) { padding: 28px 24px; border-top: 0; }
-    .learning-week + .learning-week { border-left: 1px solid var(--hairline); }
-    .learning-week:first-child { padding-left: 0; }
-    .learning-week:last-child { padding-right: 0; }
-    .learning-week h3 { min-height: 2.7em; }
-  }
-  @media (min-width: 1280px) {
-    .learning-week h3 { min-height: 0; }
   }
   @media (max-width: 640px) {
     .learning-lesson { padding: 18px; }

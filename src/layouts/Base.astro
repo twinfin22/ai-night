@@ -55,11 +55,11 @@ import '../styles/global.css';
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content="로컬 비즈니스를 위한 AI 야학" />
 
-    <!-- Pretendard -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"
-    />
+    {canonicalPath === '/' ? (
+      <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" crossorigin />
+    ) : (
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+    )}
 
     {GA4_ID && <>
       <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}></script>
