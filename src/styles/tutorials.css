@@ -1,0 +1,74 @@
+/* Tutorial-only continuation of the landing page's visual language. */
+@font-face {
+  font-family: "Tutorial Pretendard";
+  src: url('/fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tutorial Black Han Sans";
+  src: url('/fonts/BlackHanSans.ttf') format('truetype');
+  font-display: swap;
+}
+html.tutorial-theme {
+  color-scheme: dark;
+  --title: "Tutorial Black Han Sans", "Tutorial Pretendard", sans-serif;
+  --tutorial-body: "Tutorial Pretendard", system-ui, sans-serif;
+  --bg: #14191b;
+  --bg-soft: #20282b;
+  --panel: #20282b;
+  --panel-2: #283235;
+  --ink: #f8fbfa;
+  --ink-soft: #bec9ca;
+  --ink-mute: #bec9ca;
+  --cream: var(--ink);
+  --amber: var(--ink);
+  --amber-deep: var(--ink);
+  --amber-soft: #384549;
+  --hairline: #455053;
+  --hairline-2: #687679;
+  --max-content: 1410px;
+  --tutorial-width: min(90%, 1410px);
+  --tutorial-columns: minmax(0, 39fr) minmax(0, 55fr);
+  --tutorial-gap: 6%;
+  --site-header-height: 86px;
+  scroll-behavior: auto;
+}
+.tutorial-theme body {
+  font-family: var(--tutorial-body);
+  font-size: 18px;
+  line-height: 1.55;
+  font-weight: 480;
+  letter-spacing: -.025em;
+}
+.tutorial-theme :where(a, button, summary) {
+  touch-action: manipulation;
+}
+.tutorial-theme :where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #b8e9ff;
+  outline-offset: 3px;
+}
+.tutorial-theme :where(button, input, select, textarea) { font: inherit; }
+.tutorial-theme :where(h1, h2, h3, p, li, a, button) { overflow-wrap: anywhere; word-break: keep-all; }
+.tutorial-theme :where(button:disabled) { cursor: not-allowed; }
+@media (max-width: 950px) {
+  html.tutorial-theme {
+    --tutorial-columns: minmax(0, 42fr) minmax(0, 54fr);
+    --tutorial-gap: 4%;
+  }
+}
+@media (max-width: 740px) {
+  html.tutorial-theme {
+    --tutorial-columns: minmax(0, 1fr);
+    --tutorial-gap: 0;
+    --site-header-height: 68px;
+  }
+  .tutorial-theme body { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-theme *, .tutorial-theme *::before, .tutorial-theme *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { courseDays, dayPath } from '../../src/data/course';
 
 test('수업을 열기 전에는 계속 첫 화면을 보여요', async ({ page, context }) => {
   await page.goto('/');
@@ -68,7 +69,7 @@ for (const state of states) {
     await expect(page.locator('[data-next-link]')).toHaveText(state.label);
     await expect(page.locator('[data-next-link]')).toHaveAttribute('href', state.href);
     await expect(page.locator('[data-progress-bar]')).toBeVisible();
-    await expect(page.locator('[data-restart-link]')).toHaveAttribute('href', '/tutorials/day-01/');
+    await expect(page.locator('[data-restart-link]')).toHaveAttribute('href', '/tutorials/day-01/?restart=1');
     await expect(page.getByRole('link', { name: '전체 수업 보기', exact: true })).toHaveAttribute('href', '#lessons');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ainight.done')!))).toEqual(state.done);
     if (state.name === 'complete') {
@@ -240,4 +241,104 @@ test('first lesson and course list remain reachable without JavaScript', async (
   await page.locator('[data-next-link]').click();
   await expect(page).toHaveURL(/\/tutorials\/day-01\/$/);
   await context.close();
+});
+
+
+test('A curriculum rows use real day data and preserve progress labels', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('ainight.version', '5');
+    localStorage.setItem('ainight.done', '[1,2]');
+  });
+  await page.goto('/tutorials/');
+  const cards = page.locator('[data-day-card]');
+  await expect(cards).toHaveCount(20);
+  for (const day of courseDays) {
+    const card = page.locator(`[data-day-card][data-day="${day.day}"]`);
+    await expect(card).toHaveAttribute('href', dayPath(day.day));
+    await expect(card.locator('strong')).toHaveText(day.title);
+    await expect(card.locator('small')).toHaveText(day.outcome);
+    await expect(card.locator('.day-card__time')).toHaveText(day.time);
+  }
+  await expect(cards.nth(0).locator('[data-card-state]')).toHaveText('완료');
+  await expect(cards.nth(1).locator('[data-card-state]')).toHaveText('완료');
+  await expect(cards.nth(2).locator('[data-card-state]')).toHaveText('다음 수업');
+  await expect(cards.nth(3).locator('[data-card-state]')).toBeHidden();
+  await expect(page.locator('[data-progress-bar]')).toHaveAttribute('aria-valuenow', '2');
+});
+
+test('A curriculum aligns both columns and stacks them in reading order on small screens', async ({ page }) => {
+  for (const width of [320, 390, 740, 741, 768, 950, 951, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/tutorials/');
+    await expect(page.locator('[data-next-link]')).toHaveText('1일차 시작하기');
+    const layout = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const main = box('main');
+      const left = box('.learning-introduction');
+      const right = box('.learning-lesson');
+      const weekTitle = box('.course-week__head');
+      const weekList = box('.day-grid');
+      return {
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        width: main.width,
+        left: left.width / main.width,
+        right: right.width / main.width,
+        weekLeft: weekTitle.width / main.width,
+        weekRight: weekList.width / main.width,
+        heroStacked: right.top >= left.bottom,
+        weekStacked: weekList.top >= weekTitle.bottom,
+        nextHeight: box('[data-next-link]').height,
+        rowsMinHeight: Math.min(...Array.from(document.querySelectorAll('[data-day-card]'), card => card.getBoundingClientRect().height)),
+      };
+    });
+    expect(layout.overflow).toBeLessThanOrEqual(0);
+    expect(layout.width).toBeCloseTo(Math.min(width * .9, 1410), 0);
+    expect(layout.nextHeight).toBeGreaterThanOrEqual(52);
+    expect(layout.rowsMinHeight).toBeGreaterThanOrEqual(44);
+    expect(layout.heroStacked).toBe(width <= 740);
+    expect(layout.weekStacked).toBe(width <= 740);
+    expect(layout.left).toBeCloseTo(width <= 740 ? 1 : width <= 950 ? .42 : .39, 2);
+    expect(layout.right).toBeCloseTo(width <= 740 ? 1 : width <= 950 ? .54 : .55, 2);
+    expect(layout.weekLeft).toBeCloseTo(layout.left, 2);
+    expect(layout.weekRight).toBeCloseTo(layout.right, 2);
+    const jumps = page.getByRole('navigation', { name: '주차 바로가기' });
+    if (width <= 740) {
+      await expect(jumps).toBeVisible();
+      for (const week of [1, 2, 3, 4]) {
+        const jump = jumps.getByRole('link', { name: `${week}주차` });
+        expect((await jump.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        await jump.click();
+        await expect(page).toHaveURL(new RegExp(`#week-${week}$`));
+      }
+    } else {
+      await expect(jumps).toBeHidden();
+    }
+  }
+});
+
+test('KakaoTalk browser lists the persistence warning while keeping lessons accessible', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ userAgent: 'KAKAOTALK' });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}/tutorials/`);
+  await expect(page.locator('[data-kakao-warning]')).toBeVisible();
+  await expect(page.locator('[data-next-link]')).toHaveAttribute('href', '/tutorials/day-01/');
+  await context.close();
+});
+
+test('restart opens the first step without clearing previously completed days', async ({ page }) => {
+  await page.goto('/tutorials/');
+  await page.evaluate(() => {
+    localStorage.setItem('ainight.version', '5');
+    localStorage.setItem('ainight.app', 'codex');
+    localStorage.setItem('ainight.os', 'macos');
+    localStorage.setItem('ainight.last', '1');
+    localStorage.setItem('ainight.done', '[2]');
+    localStorage.setItem('ainight.position', JSON.stringify({ '1.codex': 'd01-folder-macos' }));
+  });
+  await page.reload();
+  await expect(page.locator('[data-learning-start]')).toHaveAttribute('data-state', 'active');
+  await page.locator('[data-restart-link]').click();
+  await expect(page.locator('[data-visual]')).toHaveAttribute('data-view', 'FOCUS');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ainight.position')!)['1.codex'])).toBe('d01-start');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ainight.done')!))).toEqual([2]);
 });

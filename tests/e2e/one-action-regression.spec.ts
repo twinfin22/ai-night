@@ -109,6 +109,10 @@ test('invalid saved positions recover and Day 20 completion remains deduplicated
   await expect(page).toHaveURL(/\/tutorials\/$/);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ainight.done'))).toBe('[19,20]');
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('ainight.completed'))).toBe('20');
+  await page.goto('/tutorials/day-20/');
+  await page.getByRole('button', { name: '결과를 확인하고 수업 완료' }).click();
+  await expect(page).toHaveURL(/\/tutorials\/$/);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ainight.done'))).toBe('[19,20]');
 });
 
 for (const app of ['codex', 'claude']) {
@@ -164,3 +168,60 @@ for (const mode of ['scheduled', 'manual']) {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ainight.position') ?? '{}')['5.claude'])).toBe(expected);
   });
 }
+
+test('changing the environment keeps a valid current step and recovers from an excluded step', async ({ page }) => {
+  await page.goto('/tutorials/day-01/');
+  await page.getByRole('radio', { name: /Codex/ }).check();
+  await page.getByRole('radio', { name: 'macOS' }).check();
+  await page.locator('[data-start]').click();
+  const next = page.locator('[data-next]');
+  const position = () => page.evaluate(() => JSON.parse(localStorage.getItem('ainight.position') ?? '{}')['1.codex']);
+  await next.click();
+  await expect.poll(position).toBe('d01-prep');
+  await page.getByRole('button', { name: '환경 변경' }).click();
+  await page.getByRole('radio', { name: 'Windows' }).check();
+  await page.getByRole('button', { name: '변경 저장' }).click();
+  await expect.poll(position).toBe('d01-prep');
+  await page.reload();
+  await expect.poll(position).toBe('d01-prep');
+  for (let step = 0; step < 4; step += 1) await next.click();
+  await expect.poll(position).toBe('d01-folder-windows');
+  await page.getByRole('button', { name: '환경 변경' }).click();
+  await page.getByRole('radio', { name: 'macOS' }).check();
+  await page.getByRole('button', { name: '변경 저장' }).click();
+  await expect(page.locator('[data-lesson]')).toBeVisible();
+  const recovered = await position();
+  expect(recovered).toBeTruthy();
+  expect(recovered).not.toBe('d01-folder-windows');
+  await expect(next).toBeEnabled();
+  await page.reload();
+  await expect.poll(position).toBe(recovered);
+});
+
+test('a saved mid-lesson position reopens from home in the same browser only', async ({ context, browser, baseURL }) => {
+  const first = await context.newPage();
+  await first.goto(`${baseURL}/tutorials/day-01/`);
+  await first.getByRole('radio', { name: /Codex/ }).check();
+  await first.getByRole('radio', { name: 'macOS' }).check();
+  await first.locator('[data-start]').click();
+  for (let step = 0; step < 5; step += 1) await first.locator('[data-next]').click();
+  await expect(first.locator('[data-visual]')).toHaveAttribute('data-view', 'WORKBENCH');
+  const title = await first.locator('[data-title]').textContent();
+  await first.close();
+
+  const resumed = await context.newPage();
+  await resumed.goto(`${baseURL}/`);
+  await resumed.locator('[data-next-link]').click();
+  await expect(resumed.locator('[data-next-link]')).toHaveText('이어서 공부하기');
+  await resumed.locator('[data-next-link]').click();
+  await expect(resumed.locator('[data-title]')).toHaveText(title!);
+  expect(await resumed.evaluate(() => JSON.parse(localStorage.getItem('ainight.position')!)['1.codex'])).toBe('d01-folder-macos');
+  await resumed.close();
+
+  const fresh = await browser.newContext();
+  const newPage = await fresh.newPage();
+  await newPage.goto(`${baseURL}/tutorials/`);
+  await expect(newPage.locator('[data-learning-start]')).toHaveAttribute('data-state', 'new');
+  await expect(newPage.locator('[data-next-link]')).toHaveText('1일차 시작하기');
+  await fresh.close();
+});

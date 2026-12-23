@@ -40,13 +40,13 @@ const fallback = readyLessons[0];
   ) : (
     <>
       <div class="learning-introduction">
-        <h1 id="tutorials-title" data-next-title>내 일에 AI 써보기</h1>
-        <p data-new-only>가게 소개를 홈페이지로 만들고, 회의 녹음을 회의록으로 정리해 봐요.</p>
+        <p class="learning-intro-kicker" data-new-only>4주 튜토리얼</p>
+        <h1 id="tutorials-title" data-next-title><span>내 일에</span> <span class="learning-title__second"><span>AI</span> <span class="learning-title__finish">써보기</span></span></h1>
       </div>
 
       <div class="learning-lesson">
         <div class="learning-first-lesson" data-new-only>
-          <h2>{fallback.day}일차. {fallback.title}</h2>
+          <h2>첫 수업은 이렇게 시작해요</h2>
           <p>앱을 설치하고 작업 폴더를 만든 뒤, 내 일을 설명하는 첫 대화를 나눠 봐요.</p>
         </div>
         <div class="learning-progress" data-record-only hidden>
@@ -57,7 +57,7 @@ const fallback = readyLessons[0];
           <a class="btn btn--primary" href={fallback.href} data-next-link>1일차 시작하기</a>
           <p class="learning-storage-note" data-storage-note>진도는 지금 쓰는 브라우저에만 저장돼요.</p>
           <div class="learning-links">
-            <a href={fallback.href} data-restart-link data-record-only hidden>처음부터 보기</a>
+            <a href={`${fallback.href}?restart=1`} data-restart-link data-record-only hidden>처음부터 보기</a>
             <a href="#lessons">전체 수업 보기</a>
           </div>
         </div>
@@ -183,38 +183,93 @@ const fallback = readyLessons[0];
     .learning-week p { font-size: 16px; }
     .learning-home-actions { margin-top: 30px; }
   }
-  .learning-start--tutorials { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+  .learning-start--tutorials {
+    display: grid;
+    grid-template-columns: var(--tutorial-columns);
+    column-gap: var(--tutorial-gap);
+    row-gap: 28px;
+    align-items: start;
+  }
   .learning-introduction, .learning-lesson { min-width: 0; }
-  .learning-introduction h1 { max-width: none; margin: 0 0 14px; font-size: clamp(34px, 4.5vw, 58px); line-height: 1.16; overflow-wrap: break-word; }
-  .learning-introduction p { margin: 0; max-width: 31ch; font-size: 18px; }
-  .learning-lesson { padding: 22px; border: 1px solid var(--hairline-2); border-radius: 12px; background: var(--panel); }
-  .learning-first-lesson h2 { margin-bottom: 10px; font-size: clamp(21px, 2.4vw, 29px); }
-  .learning-first-lesson p { margin: 0 0 20px; font-size: 16px; line-height: 1.6; }
-  .learning-lesson-actions { display: grid; justify-items: start; gap: 10px; min-width: 0; }
-  .learning-links { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 14px; }
-  .learning-links a { color: var(--cream); text-underline-offset: 3px; }
-  .learning-progress p { margin: 0 0 8px; font-size: 14px; color: var(--cream); font-weight: 700; }
-  .learning-progress__bar { height: 8px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--hairline-2); border-radius: 999px; }
-  .learning-progress__bar span { display: block; width: 0; height: 100%; background: var(--amber); }
+  .learning-intro-kicker { margin: 0 0 18px; font-weight: 800; }
+  .learning-introduction h1 {
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(45px, 6.85vw, 105px);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -.035em;
+  }
+  .learning-title__second {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .14em;
+    margin-left: 12%;
+  }
+  .learning-title__finish {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .13em;
+  }
+  .learning-title__finish::before {
+    content: '';
+    flex: none;
+    height: .78em;
+    border-left: .065em solid currentColor;
+    transform: skew(-15deg) translateY(.08em);
+    margin-inline: .04em .02em;
+  }
+  .learning-lesson { display: grid; gap: 18px; }
+  .learning-first-lesson h2 {
+    margin: 0 0 14px;
+    font: 400 clamp(25px, 2.65vw, 38px)/1.2 var(--title);
+  }
+  .learning-first-lesson p { margin: 0; color: var(--ink-soft); }
+  .learning-lesson-actions { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+  .learning-lesson-actions .btn {
+    min-height: 54px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: none;
+    transform: none;
+    padding: 12px 22px;
+    font-size: 18px;
+    font-weight: 750;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .learning-lesson-actions .btn::after {
+    content: '';
+    flex: none;
+    width: .7em;
+    height: .7em;
+    border-right: 2px solid currentColor;
+    border-top: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .learning-lesson-actions .btn:hover { background: var(--bg-soft); color: var(--ink); }
+  .learning-start--tutorials .learning-storage-note { font-size: 16px; }
+  .learning-links { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 16px; }
+  .learning-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink-soft); text-underline-offset: 4px; }
+  .learning-links a:hover { color: var(--ink); }
+  .learning-progress p { margin: 0 0 10px; color: var(--ink); font-weight: 700; }
+  .learning-progress__bar { height: 8px; overflow: hidden; background: var(--hairline); }
+  .learning-progress__bar span { display: block; width: 0; height: 100%; background: var(--ink); }
   :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-introduction h1 {
-    margin: 0; font-size: clamp(23px, 2.8vw, 34px); line-height: 1.25;
+    font-size: clamp(32px, 4vw, 60px);
+    line-height: 1.13;
   }
-  :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-lesson {
-    padding: 0; border: 0; background: none;
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start;
+  @media (min-width: 741px) and (max-width: 950px) {
+    .learning-introduction h1 { font-size: clamp(42px, 6.5vw, 65px); }
+    .learning-title__second { margin-left: 5%; }
   }
-  @media (min-width: 760px) {
-    .learning-start--tutorials { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 36px; }
-    :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials {
-      grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start;
-    }
-    :is([data-state="active"], [data-state="partial"], [data-state="complete"]).learning-start--tutorials .learning-lesson {
-      grid-template-columns: minmax(115px, 160px) minmax(0, auto); align-items: start;
-    }
-  }
-  @media (max-width: 640px) {
-    .learning-lesson { padding: 18px; }
-    .learning-introduction p { font-size: 17px; }
-    .learning-lesson-actions .btn { width: 100%; }
+  @media (max-width: 740px) {
+    .learning-introduction h1 { font-size: clamp(45px, 13vw, 70px); }
+    .learning-title__second { margin-left: 0; }
+    .learning-intro-kicker { margin-bottom: 10px; }
+    .learning-lesson-actions .btn { min-height: 52px; padding: 12px 16px; font-size: 16px; }
   }
 </style>

@@ -5,13 +5,14 @@ interface Props {
 const { current } = Astro.props;
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { 'site-header--tutorials': current === 'tutorials' }]}>
   <div class="site-header__inner">
     <a href="/" class="site-header__brand" aria-label="AI 야학 홈">
       <img src="/favicon.svg" alt="" width="40" height="40" />
     </a>
     <nav aria-label="주 메뉴">
       <a href="/tutorials/" aria-current={current === 'tutorials' ? 'page' : undefined}>튜토리얼</a>
+      {current === 'tutorials' && <span class="site-header__duration">4주 · 20일</span>}
       <a href="/#studio">현장 사례</a>
       <a class:list={{ 'site-header__contact': current === 'tutorials' }} href="/#form">문의하기</a>
     </nav>
@@ -60,6 +61,23 @@ const { current } = Astro.props;
   }
   nav .site-header__contact:hover { background: var(--cream); color: var(--bg); }
   a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .site-header--tutorials { position: static; border: 0; }
+  .site-header--tutorials .site-header__inner { width: var(--tutorial-width); max-width: none; padding: 0; border-bottom: 1px solid var(--hairline); justify-content: start; gap: 20px; }
+  .site-header--tutorials .site-header__brand { min-width: 44px; min-height: 44px; justify-content: center; }
+  .site-header--tutorials .site-header__brand img { filter: invert(1); width: 42px; height: 42px; }
+  .site-header--tutorials .site-header__duration { color: var(--ink-soft); font-weight: 650; white-space: nowrap; }
+  .site-header--tutorials nav { flex: 1; gap: clamp(12px, 2.5vw, 30px); }
+  .site-header--tutorials .site-header__duration + a { margin-left: auto; }
+  .site-header--tutorials nav a { font-size: 16px; font-weight: 700; }
+  .site-header--tutorials nav .site-header__contact { background: transparent; color: var(--ink); border-radius: 0; padding: 0; }
+  .site-header--tutorials nav a:hover { text-decoration: underline; }
+  @media (max-width: 740px) {
+    .site-header--tutorials .site-header__duration { display: none; }
+    .site-header--tutorials nav { gap: 10px; }
+    .site-header--tutorials .site-header__inner { gap: 10px; }
+    .site-header--tutorials .site-header__brand img { width: 32px; height: 32px; }
+    .site-header--tutorials nav a { font-size: 14px; }
+  }
   @media (max-width: 640px) {
     .site-header__inner { padding: 0 14px; gap: 10px; }
     .site-header__brand img { width: 36px; height: 36px; }

@@ -31,3 +31,24 @@ test('tutorial keeps accessible help with the same two channels', async ({ page 
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+test('on mobile keyboard opens and dismisses the help dialog with focus restored', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('ainight.version', '5');
+    localStorage.setItem('ainight.app', 'codex');
+    localStorage.setItem('ainight.os', 'macos');
+  });
+  await page.goto('/tutorials/day-01/');
+  const trigger = page.getByRole('button', { name: '도움이 필요해요' });
+  for (let tab = 0; tab < 15 && !(await trigger.evaluate(el => el === document.activeElement)); tab += 1) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: '어디서 막혔나요?' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

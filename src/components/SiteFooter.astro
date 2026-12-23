@@ -31,5 +31,9 @@ import { CONTACT_EMAIL, CONTACT_MAILTO, INSTAGRAM_DM } from '../lib/contact-chan
   .footer-links a { color: var(--cream); font-size: 14px; text-decoration: none; }
   .footer-links a:hover { color: var(--amber); }
   @media (max-width: 640px) { .footer-inner { padding: 0 20px; } }
+  :global(.tutorial-theme) footer { border-top: 1px solid var(--hairline); }
+  :global(.tutorial-theme) .footer-inner { width: var(--tutorial-width); max-width: none; margin-inline: auto; padding: 0; }
+  :global(.tutorial-theme) .footer-logo { filter: invert(1); }
+  :global(.tutorial-theme) .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
   a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 </style>
