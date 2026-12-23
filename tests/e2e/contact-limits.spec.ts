@@ -8,8 +8,8 @@ test('home contact section offers exactly email and Instagram DM', async ({ page
   await expect(page).toHaveURL(/\/#form$/);
   const main = page.locator('#form');
   await expect(main.getByRole('link')).toHaveCount(2);
-  await expect(main.getByRole('link', { name: '이메일 보내기' })).toHaveAttribute('href', email);
-  await expect(main.getByRole('link', { name: /인스타그램 DM 보내기/ })).toHaveAttribute('href', instagram);
+  await expect(main.getByRole('link', { name: '이메일', exact: true })).toHaveAttribute('href', email);
+  await expect(main.getByRole('link', { name: '인스타그램', exact: true })).toHaveAttribute('href', instagram);
   await expect(page.locator('form, a[href*="calendly.com"], a[href="mailto:hello@ai-night.study"]')).toHaveCount(0);
 });
 
@@ -24,8 +24,8 @@ test('tutorial keeps accessible help with the same two channels', async ({ page 
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: '어디서 막혔나요?' });
   await expect(dialog.getByRole('link')).toHaveCount(2);
-  await expect(dialog.getByRole('link', { name: '이메일 보내기' })).toHaveAttribute('href', email);
-  await expect(dialog.getByRole('link', { name: /인스타그램 DM 보내기/ })).toHaveAttribute('href', instagram);
+  await expect(dialog.getByRole('link', { name: '이메일', exact: true })).toHaveAttribute('href', email);
+  await expect(dialog.getByRole('link', { name: '인스타그램', exact: true })).toHaveAttribute('href', instagram);
   await expect(dialog.locator('form')).toHaveCount(0);
   await dialog.getByRole('button', { name: '문의 창 닫기' }).click();
   await expect(dialog).toBeHidden();

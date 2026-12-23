@@ -1,5 +1,5 @@
 ---
-import { courseDays, dayPath } from '../data/course';
+import { courseDays, dayPath, weeks } from '../data/course';
 
 interface Props { presentation: 'home' | 'tutorials' }
 const { presentation } = Astro.props;
@@ -19,37 +19,17 @@ const fallback = readyLessons[0];
     <>
       <div data-new-only>
         <p class="learning-intro">튜토리얼을 따라 내 자료로 보고서, 홈페이지, 블로그 글을 만들어 봐요.</p>
-        <div class="learning-previews">
-          <figure data-preview>
-            <div class="learning-example learning-example--slides">
-              <div class="learning-slide">
-                <span>느린 커피</span>
-                <strong>가게 소개<br />발표 자료</strong>
-                <ul><li>가게 소개</li><li>대표 메뉴</li><li>방문 안내</li></ul>
+        <ol class="learning-curriculum" role="list" aria-label="4주 커리큘럼">
+          {weeks.map((week) => (
+            <li class="learning-week">
+              <span class="learning-week__number">{week.week}주차</span>
+              <div>
+                <h3>{week.theme}</h3>
+                <p>{week.subtitle}</p>
               </div>
-            </div>
-            <figcaption><strong>보고서와 슬라이드</strong><span>7일차 · 실습 예시</span></figcaption>
-          </figure>
-          <figure data-preview>
-            <div class="learning-example learning-example--website">
-              <div class="learning-website">
-                <small>느린 커피 <span>메뉴　오시는 길</span></small>
-                <div><strong>동네에서 즐기는<br />느린 커피 한 잔</strong><p>매일 손으로 내리는 드립커피</p></div>
-              </div>
-            </div>
-            <figcaption><strong>가게 홈페이지</strong><span>9일차 · 실습 예시</span></figcaption>
-          </figure>
-          <figure data-preview>
-            <div class="learning-example learning-example--blog">
-              <div class="learning-blog">
-                <small>느린 커피 · 가게 소식</small>
-                <strong>비 오는 날의<br />드립커피</strong>
-                <p>비가 오는 날에는 천천히 내린 드립커피 한 잔이 잘 어울려요.</p>
-              </div>
-            </div>
-            <figcaption><strong>블로그 글</strong><span>17일차 · 실습 예시</span></figcaption>
-          </figure>
-        </div>
+            </li>
+          ))}
+        </ol>
       </div>
       <div class="learning-home-actions">
         <a class="btn btn--primary" href="/tutorials/" data-next-link>튜토리얼 보기</a>
@@ -151,30 +131,32 @@ const fallback = readyLessons[0];
   .learning-start { min-width: 0; }
   .learning-start .learning-storage-note { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
   .learning-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
-  .learning-intro { margin: 0 0 24px; }
-  .learning-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
-  .learning-previews figure { min-width: 0; margin: 0; border: 1px solid var(--hairline-2); border-radius: 12px; overflow: hidden; background: var(--panel); }
-  .learning-previews figcaption { display: grid; gap: 3px; padding: 14px 16px; }
-  .learning-previews figcaption strong { color: var(--cream); font-size: 17px; }
-  .learning-previews figcaption span { color: var(--ink-soft); font-size: 13px; }
-  .learning-example { display: grid; align-items: center; min-height: 176px; padding: 16px; }
-  .learning-example--slides { background: #e5dcc9; color: #322e27; }
-  .learning-slide { padding: 15px 16px; background: #faf6ed; border-left: 6px solid #b16c3a; }
-  .learning-slide span { display: block; color: #78533c; font-size: 11px; }
-  .learning-slide strong { display: block; margin: 6px 0; font-size: clamp(16px, 2vw, 23px); line-height: 1.15; }
-  .learning-slide ul { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; }
-  .learning-slide li { border-top: 1px solid #d1ba9f; padding-top: 4px; }
-  .learning-example--website { background: #b0bca9; color: #253d2f; }
-  .learning-website { background: #f9f5ea; border-radius: 5px; overflow: hidden; }
-  .learning-website small { display: flex; gap: 4px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 8px 12px; font-size: 10px; border-bottom: 1px solid #dce0d4; }
-  .learning-website div { min-height: 112px; padding: 14px 12px; background: #e5e8da; }
-  .learning-website strong { display: block; font-size: clamp(16px, 2vw, 23px); line-height: 1.18; }
-  .learning-website p { margin: 8px 0 0; color: #344a3a; font-size: 11px; }
-  .learning-example--blog { background: #ddc4ab; color: #443329; }
-  .learning-blog { padding: 14px 16px; background: #fff8ed; }
-  .learning-blog small { font-size: 10px; }
-  .learning-blog strong { display: block; margin: 6px 0; font-size: clamp(16px, 2vw, 22px); line-height: 1.2; }
-  .learning-blog p { color: #554439; font-size: 11px; line-height: 1.5; margin: 0; border-top: 1px solid #e5d1bd; padding-top: 7px; }
+  .learning-home-actions .btn { min-height: 48px; }
+  .learning-intro { margin: 0 0 32px; max-width: 38em; font-size: clamp(17px, 1.8vw, 20px); line-height: 1.7; }
+  .learning-curriculum {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 0 32px;
+    border-block: 1px solid var(--hairline-2);
+  }
+  .learning-week {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 22px 0;
+  }
+  .learning-week + .learning-week { border-top: 1px solid var(--hairline); }
+  .learning-week__number {
+    color: var(--amber);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    padding-top: 3px;
+  }
+  .learning-week h3 { margin: 0 0 8px; font-size: clamp(20px, 2.1vw, 23px); line-height: 1.35; letter-spacing: -0.025em; }
+  .learning-week p { margin: 0; font-size: 16px; line-height: 1.65; }
   .learning-start--tutorials { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
   .learning-introduction, .learning-lesson { min-width: 0; }
   .learning-introduction h1 { max-width: none; margin: 0 0 14px; font-size: clamp(34px, 4.5vw, 58px); line-height: 1.16; overflow-wrap: break-word; }
@@ -204,9 +186,25 @@ const fallback = readyLessons[0];
       grid-template-columns: minmax(115px, 160px) minmax(0, auto); align-items: start;
     }
   }
+  @media (min-width: 640px) {
+    .learning-curriculum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .learning-week { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 26px 24px; }
+    .learning-week:nth-child(odd) { padding-left: 0; }
+    .learning-week:nth-child(even) { border-left: 1px solid var(--hairline); padding-right: 0; }
+    .learning-week:nth-child(2) { border-top: 0; }
+  }
+  @media (min-width: 1000px) {
+    .learning-curriculum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .learning-week:nth-child(n) { padding: 28px 24px; border-top: 0; }
+    .learning-week + .learning-week { border-left: 1px solid var(--hairline); }
+    .learning-week:first-child { padding-left: 0; }
+    .learning-week:last-child { padding-right: 0; }
+    .learning-week h3 { min-height: 2.7em; }
+  }
+  @media (min-width: 1280px) {
+    .learning-week h3 { min-height: 0; }
+  }
   @media (max-width: 640px) {
-    .learning-previews { grid-template-columns: minmax(0, 1fr); }
-    .learning-example { min-height: 148px; }
     .learning-lesson { padding: 18px; }
     .learning-introduction p { font-size: 17px; }
     .learning-lesson-actions .btn { width: 100%; }

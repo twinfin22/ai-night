@@ -2,7 +2,16 @@ import { expect, test } from '@playwright/test';
 
 test('수업을 열기 전에는 계속 첫 화면을 보여요', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.locator('#modules [data-preview]')).toHaveCount(3);
+  const curriculum = page.getByRole('list', { name: '4주 커리큘럼' });
+  await expect(curriculum).toBeVisible();
+  await expect(curriculum.getByRole('listitem')).toHaveCount(4);
+  await expect(curriculum.getByRole('heading')).toHaveText([
+    'AI 처음 시작하기',
+    '문서와 홈페이지 만들기',
+    '반복하는 업무 자동화하기',
+    '내 사업에 맞게 AI 쓰기',
+  ]);
+  await expect(page.locator('#modules')).not.toContainText('실습 예시');
   await expect(page.locator('[data-next-link]')).toHaveText('튜토리얼 보기');
   await expect(page.locator('[data-next-link]')).toHaveAttribute('href', '/tutorials/');
   await page.locator('[data-next-link]').click();
@@ -14,7 +23,8 @@ test('수업을 열기 전에는 계속 첫 화면을 보여요', async ({ page,
   await expect(page.locator('.tutorials-hero')).not.toContainText(/4주 과정|준비물|사용 도구|0일 완료/);
   expect(await context.cookies()).toEqual([]);
   await page.goto('/');
-  await expect(page.locator('#modules [data-preview]')).toHaveCount(3);
+  await expect(curriculum.getByRole('listitem')).toHaveCount(4);
+  await expect(curriculum).toBeVisible();
   await expect(page.locator('[data-learning-start]')).toHaveAttribute('data-state', 'new');
 });
 
@@ -45,9 +55,9 @@ for (const state of states) {
     }, state);
     await page.goto('/');
     await expect(page.locator('[data-learning-start]')).toHaveAttribute('data-state', state.name);
-    for (const preview of await page.locator('#modules [data-preview]').all()) {
-      await expect(preview).toBeHidden();
-    }
+    const curriculum = page.locator('#modules ol[aria-label="4주 커리큘럼"]');
+    await expect(curriculum).toHaveCount(1);
+    await expect(curriculum).toBeHidden();
     const homeLink = page.locator('[data-next-link]');
     await expect(homeLink).toHaveText('튜토리얼 바로가기');
     await expect(homeLink).toHaveAttribute('href', '/tutorials/');
@@ -74,7 +84,9 @@ test('storage denial preserves navigation and explains unavailable persistence',
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
   await page.goto('/');
   await expect(page.locator('[data-learning-start]')).toHaveAttribute('data-state', 'unavailable');
-  await expect(page.locator('#modules [data-preview]')).toHaveCount(3);
+  const curriculum = page.getByRole('list', { name: '4주 커리큘럼' });
+  await expect(curriculum).toBeVisible();
+  await expect(curriculum.getByRole('listitem')).toHaveCount(4);
   await expect(page.locator('[data-storage-note]')).toContainText('진도를 저장할 수 없어요. 수업은 계속 들을 수 있어요.');
   await page.locator('[data-next-link]').click();
   await expect(page.locator('[data-learning-start]')).toHaveAttribute('data-state', 'unavailable');

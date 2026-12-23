@@ -181,10 +181,10 @@ const comingSoonStep: TutorialStep = {
 };
 
 export const weeks = [
-  { week: 1, theme: 'AI 처음 시작하기', subtitle: 'AI 앱을 설치하고 첫 대화를 나눠 봐요.' },
-  { week: 2, theme: '문서와 홈페이지 만들기', subtitle: 'AI로 문서를 만들고 홈페이지를 공개해 봐요.' },
-  { week: 3, theme: '반복하는 업무 자동화하기', subtitle: '자주 하는 일을 AI에게 맡겨 봐요.' },
-  { week: 4, theme: '내 사업에 맞게 AI 쓰기', subtitle: '배운 방법을 내 사업에 맞게 써 봐요.' },
+  { week: 1, theme: 'AI 처음 시작하기', subtitle: 'AI 앱을 내 업무에 맞게 설정하고 자료를 첨부해서 질문하는 법을 익혀요.' },
+  { week: 2, theme: '문서와 홈페이지 만들기', subtitle: '내 자료로 보고서와 발표 자료를 만들어요. 홈페이지를 제작하고 공개하는 법도 배워요.' },
+  { week: 3, theme: '반복하는 업무 자동화하기', subtitle: '녹음을 회의록으로 정리하고 자주 하는 일을 AI에게 맡겨 봐요.' },
+  { week: 4, theme: '내 사업에 맞게 AI 쓰기', subtitle: '블로그 글 쓰는 일을 자동화하고 사업 자료를 분석해요. 앞으로의 학습 계획도 세워요.' },
 ];
 
 const legacyCourseDays: LegacyTutorialDay[] = [
