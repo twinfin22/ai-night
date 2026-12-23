@@ -1,19 +1,14 @@
 # ai-evening
 
-## Resend contact email
+## Local development
 
-The site contact form sends through the Vercel serverless function at `/api/contact`.
+Run `bun run dev` to review the site locally.
 
-Required production env:
+## Public contact
 
-- `RESEND_API_KEY`: Resend API key with permission to send email.
+The home page and tutorial help dialog link directly to `hey@ai-night.study` and [Instagram DM](https://ig.me/m/ai.yahak). Learner progress is saved in the browser. See [contact guidance](docs/contact-limits.md).
 
-Optional production env:
-
-- `RESEND_FROM_EMAIL`: defaults to `AI 야학 <hello@ai-night.study>`.
-- `CONTACT_EMAIL`: defaults to `hello@ai-night.study`.
-
-Resend must have `ai-night.study` verified before `hello@ai-night.study` can be used as the sender. Add the DNS records Resend gives for the domain, then set the env vars in Vercel and redeploy.
+The separate authenticated `/api/outreach` API uses Resend for outgoing email. It requires `OUTREACH_SEND_TOKEN` and `RESEND_API_KEY`, and the `ai-night.study` sender domain must be verified in Resend.
 
 ## Research archive
 

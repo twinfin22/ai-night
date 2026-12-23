@@ -127,7 +127,7 @@ for (const assetPath of referencedAssets) {
 }
 
 const component = source('src/components/OneActionTutorial.astro');
-const contact = source('api/contact.ts');
+const channels = source('src/lib/contact-channels.ts');
 const progress = source('src/lib/tutorial-progress.ts');
 const has = (text, needle, label) => assert(text.includes(needle), label);
 
@@ -139,14 +139,9 @@ has(component, "helpDialog?.addEventListener('close'", 'Help dialog close handli
 has(component, 'helpReturnFocus?.focus()', 'Help dialog does not return focus to its trigger');
 has(component, "'결과를 확인하고 수업 완료'", 'Explicit completion button label is missing');
 has(component, 'if (!markTutorialComplete(local, day))', 'Completion is not saved from the final action');
-has(contact, "const DEFAULT_TO = 'hello@ai-night.study';", 'Tutorial recipient is not fixed server-side');
-has(contact, 'to: [DEFAULT_TO]', 'Tutorial request accepts a client-controlled recipient');
-has(contact, 'reply_to: email', 'Tutorial request does not set the learner reply address');
-has(contact, 'requiredText(body.question, 2000)', 'Tutorial question server limit is missing');
-has(contact, "tutorialSelection(context.app, ['codex', 'claude'])", 'Tutorial app allowlist is missing');
-has(contact, "tutorialSelection(context.os, ['macos', 'windows'])", 'Tutorial OS allowlist is missing');
-has(contact, "'Idempotency-Key': requestId", 'Tutorial retry idempotency header is missing');
-has(contact, 'REQUEST_TIMEOUT_MS = 10_000', 'Tutorial email timeout is missing');
+has(channels, "CONTACT_EMAIL = 'hey@ai-night.study'", 'Contact email address is incorrect');
+has(channels, "INSTAGRAM_DM = 'https://ig.me/m/ai.yahak'", 'Instagram contact link is incorrect');
+assert(!existsSync(resolve(root, 'api/contact.ts')), 'The retired public contact API is present');
 has(progress, 'd01-folder-by-os-2026-09-29', 'Day 1 folder migration marker is missing');
 has(progress, '`d01-folder-${os}`', 'Day 1 folder migration does not preserve selected OS');
 has(progress, 'markTutorialComplete', 'Explicit completion persistence function is missing');
