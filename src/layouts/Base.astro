@@ -2,12 +2,16 @@
 export interface Props {
   title?: string;
   description?: string;
+  socialTitle?: string;
+  socialDescription?: string;
   canonicalPath?: string;
 }
 
 const {
   title = 'AI 야학 — 실무자를 위한 AI 강의',
   description = '공공기관·교육기관 실무자를 위한 AI 업무자동화 강의입니다. 비전공자 대상, 코드 없이 따라 할 수 있는 실무 중심 강의.',
+  socialTitle = title,
+  socialDescription = description,
   canonicalPath,
 } = Astro.props;
 
@@ -41,21 +45,21 @@ const isTutorial = /^\/tutorials(?:\/|$)/.test(canonicalPath ?? Astro.url.pathna
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:site_name" content="AI 야학" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={socialDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="로컬 비즈니스를 위한 AI 야학" />
+    <meta property="og:image:alt" content="AI 야학" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={socialTitle} />
+    <meta name="twitter:description" content={socialDescription} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content="로컬 비즈니스를 위한 AI 야학" />
+    <meta name="twitter:image:alt" content="AI 야학" />
 
     {canonicalPath === '/' || isTutorial ? (
       <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" crossorigin />
