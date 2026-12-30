@@ -1,15 +1,56 @@
 import { describe, expect, it } from 'vitest';
-import { courseDays } from '../../src/data/course';
-import cafeCsv from '../../public/assets/tutorials/week4/samples/d18-cafe-sales-synthetic.csv?raw';
-import retailCsv from '../../public/assets/tutorials/week4/samples/d18-retail-orders-synthetic.csv?raw';
-import salonCsv from '../../public/assets/tutorials/week4/samples/d18-salon-reservations-synthetic.csv?raw';
-import reviewsCsv from '../../public/assets/tutorials/week4/samples/d18-store-reviews-synthetic.csv?raw';
+import { courseDays, type OneActionTutorialDay } from '../../src/data/course';
+import assetManifest from '../../public/assets/tutorials/week4/asset-manifest.json';
+import cafeCsv from '../fixtures/week4/d18-cafe-sales-synthetic.csv?raw';
+import retailCsv from '../fixtures/week4/d18-retail-orders-synthetic.csv?raw';
+import salonCsv from '../fixtures/week4/d18-salon-reservations-synthetic.csv?raw';
+import reviewsCsv from '../fixtures/week4/d18-store-reviews-synthetic.csv?raw';
 
 const oneActionDay = (day: number) => {
   const item = courseDays.find((candidate) => candidate.day === day);
   if (!item || item.experience !== 'one-action') throw new Error(`Day ${day} is not one-action`);
   return item;
 };
+
+describe('Learner materials', () => {
+  it('keeps practice data and its answer hints out of the public asset manifest', () => {
+    expect(assetManifest.policy).not.toHaveProperty('syntheticSamples');
+    expect(assetManifest.assets.filter(asset => asset.type === 'synthetic-csv')).toEqual([]);
+    expect(JSON.stringify(assetManifest)).not.toContain('/week4/samples/');
+  });
+
+  const days = courseDays.filter((day): day is OneActionTutorialDay => day.experience === 'one-action');
+
+  it('offers the next lesson only before exercises that require learner materials', () => {
+    const skips = days.flatMap(day => day.pages.filter(page => page.skipLabel));
+    expect(skips.map(page => page.id)).toEqual(['d07-start', 'd12-prep-audio', 'd13-start', 'd15-06', 'd18-action-01']);
+    expect(skips.map(page => page.skipLabel)).toEqual([
+      '원본 파일이 없어요 · 8일차로',
+      '녹음 파일이 없어요 · 13일차로',
+      '녹취록이 없어요 · 14일차로',
+      '새 자료를 확인할 파일이 없어요 · 16일차로',
+      '사업 자료가 없어요 · 19일차로',
+    ]);
+  });
+
+  it('does not supply substitute scripts, practice recordings or sample downloads', () => {
+    expect(JSON.stringify(days.map(day => day.pages))).not.toMatch(/week4\/samples\/|가상 회의 (대본|스크립트)|연습 (음성|녹음)|packing\.txt|pickup-practice\.txt|교육용 예시 파일/);
+  });
+
+  it('supports using a transcript independently and retesting the same original', () => {
+    const pages = oneActionDay(13).pages;
+    expect(pages.find(page => page.id === 'd13-03')?.description).not.toContain('어제');
+    expect(pages.find(page => page.id === 'd13-04')?.prompt).toContain('원본 근거');
+    expect(pages.find(page => page.id === 'd13-06')?.prompt).toContain('같은 음성 기록 파일');
+    expect(pages.find(page => page.id === 'd13-07')?.title).toContain('선택');
+  });
+
+  it('keeps scheduled runs independent of the new-materials test', () => {
+    const pages = oneActionDay(15).pages;
+    expect(pages.find(page => page.id === 'd15-06')?.prompt).toMatch(/정시.*파일 없이/);
+    expect(pages.find(page => page.id === 'd15-08')?.prompt).toMatch(/새 자료.*때만/);
+  });
+});
 
 describe('Week 3 QA overrides', () => {
   it('keeps Day 11 track-specific and removes /history', () => {
@@ -22,6 +63,17 @@ describe('Week 3 QA overrides', () => {
     expect(claude.find((page) => page.id === 'd11-01-claude')?.officialLinks?.[0]).toMatchObject({ publisher: 'Anthropic', verifiedAt: '2026-07-16' });
     expect(claude.some((page) => [page.image, ...(page.images ?? [])].some((image) => image?.src.includes('d11-agents-md')))).toBe(false);
     expect(JSON.stringify(day11.pages)).not.toContain('/history');
+  });
+
+  it('uses roles for speakers and presents each meeting instruction once', () => {
+    const speaker = oneActionDay(12).pages.find(page => page.id === 'd12-04')!;
+    expect(speaker.description).toContain('역할');
+    expect(speaker.description).not.toContain('실제 참석자 이름');
+    for (const day of [13, 14]) {
+      for (const page of oneActionDay(day).pages) {
+        if (page.supporting) expect(page.description, page.id).not.toContain(page.supporting);
+      }
+    }
   });
 
   it('adds Day 12 prep and links, Day 13 fallback, Day 14 Korean-first headings, and Day 15 capability-first tracks', () => {
@@ -100,10 +152,9 @@ describe('Week 4 QA overrides', () => {
     expect(prompt).not.toMatch(/이메일|디자인|제안서|무한|통과할 때까지|95점이 될 때까지/);
   });
 
-  it('exposes four non-empty Day 18 CSV downloads', () => {
+  it('keeps four non-empty CSV fixtures out of the learner downloads', () => {
     const day18 = oneActionDay(18);
-    const downloads = day18.pages.find((page) => page.id === 'd18-action-02')?.downloadLinks ?? [];
-    expect(downloads.map((link) => link.label)).toEqual(['카페 매출 CSV', '소매 주문 CSV', '미용실 예약 CSV', '매장 리뷰 CSV']);
+    expect(day18.pages.filter(page => "downloadLinks" in page)).toEqual([]);
     for (const csv of [cafeCsv, retailCsv, salonCsv, reviewsCsv]) expect(csv.length).toBeGreaterThan(0);
   });
 

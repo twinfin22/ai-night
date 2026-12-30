@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readLearningProgress, runCourseMigrations, tutorialStorage } from '../../src/lib/tutorial-progress';
+import { readLearningProgress, readTutorialPosition, runCourseMigrations, tutorialStorage } from '../../src/lib/tutorial-progress';
 
 const storage = (initial: Record<string, string>): Storage => {
   const values = new Map(Object.entries(initial));
@@ -9,6 +9,20 @@ const storage = (initial: Record<string, string>): Storage => {
     removeItem: (key) => { values.delete(key); }, setItem: (key, value) => { values.set(key, String(value)); },
   };
 };
+
+describe('Day 1 combined setup pages', () => {
+  it.each(['codex', 'claude'] as const)('resumes old %s setup positions at their replacement steps', app => {
+    const local = storage({
+      [tutorialStorage.position]: JSON.stringify({ [`1.${app}`]: 'd01-prep', '2.common': 'd02-test' }),
+      [tutorialStorage.done]: '[2]',
+    });
+    expect(readTutorialPosition(local, 1, app)).toBe(`d01-${app}-download`);
+    expect(readTutorialPosition(local, 2, 'common')).toBe('d02-test');
+    local.setItem(tutorialStorage.position, JSON.stringify({ [`1.${app}`]: 'd01-signin' }));
+    expect(readTutorialPosition(local, 1, app)).toBe('d01-app-check');
+    expect(local.getItem(tutorialStorage.done)).toBe('[2]');
+  });
+});
 
 describe('Week 3 page migration', () => {
   it('only clears renamed Week 3 positions and is idempotent', () => {

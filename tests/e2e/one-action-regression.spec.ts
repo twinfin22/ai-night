@@ -8,7 +8,7 @@ for (const sample of [
   { day: 2, key: '2.codex', page: 'd02-review', view: 'COMPARISON' },
   { day: 3, key: '3.codex', page: 'd03-retro', view: 'WORKBOOK' },
 ]) {
-  test(`${sample.view} keeps the visual read-only except image enlargement`, async ({ page }) => {
+  test(`${sample.view} limits visual interactions to the prompt and image controls`, async ({ page }) => {
     await page.addInitScript((state) => {
       localStorage.setItem('ainight.version', '5');
       localStorage.setItem('ainight.app', 'codex');
@@ -17,7 +17,7 @@ for (const sample of [
     }, sample);
     await page.goto(`/tutorials/day-${String(sample.day).padStart(2, '0')}/`);
     await expect(page.locator('[data-visual]')).toHaveAttribute('data-view', sample.view);
-    await expect(page.locator('[data-visual] button:not([data-image-open]), [data-visual] a, [data-visual] input, [data-visual] textarea, [data-visual] select, [data-visual] summary')).toHaveCount(0);
+    await expect(page.locator('[data-visual] button:not([data-image-open],[data-copy]), [data-visual] a, [data-visual] input, [data-visual] textarea, [data-visual] select, [data-visual] summary:not(.visual-prompt *, .visual-focus *)')).toHaveCount(0);
     await expect(page.locator('[data-lesson] :is(button,a,input,textarea,select,summary):not([data-coach] *):not([data-image-open])')).toHaveCount(0);
   });
 }
@@ -37,21 +37,20 @@ test('all 20 one-action routes open a usable lesson', async ({ page }) => {
   }
 });
 
-test('technical details and downloads stay in the coach immediately above navigation', async ({ page }) => {
+test('technical details and links remain accessible next to the action', async ({ page }) => {
   await page.goto('/tutorials/day-13/');
   await page.getByRole('button', { name: '다음' }).click();
   await expect(page.getByText('화면이 다르게 보이나요?')).toBeVisible();
-  await expect(page.locator('[data-support-details] + footer [data-next]')).toBeVisible();
-  await expect(page.getByRole('button', { name: '복사하기' })).toBeEnabled();
+  await expect(page.locator('[data-guide] [data-support-details] summary')).toBeVisible();
+  await expect(page.getByRole('button', { name: '프롬프트 복사' })).toBeEnabled();
   await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
 
   await page.goto('/tutorials/day-18/');
   await page.getByRole('button', { name: '다음' }).click();
+  await expect(page.locator('[data-guide-content] [data-skip]')).toHaveAttribute('href', '/tutorials/day-19/');
   await page.getByRole('button', { name: '다음' }).click();
-  const download = page.getByRole('link', { name: '카페 매출 CSV 다운로드' });
-  await expect(download).toHaveAttribute('download', '');
-  await expect(download.locator('xpath=ancestor::*[@data-coach]')).toHaveCount(1);
-  await expect(page.locator('[data-coach] .guide-downloads a')).toHaveCount(4);
+  await expect(page.locator('[data-description]')).toContainText('파일 하나');
+  await expect(page.locator('[data-coach] a[download]')).toHaveCount(0);
 
   await page.goto('/tutorials/day-19/');
   const day19Chooser = page.locator('[data-preflight]');
@@ -62,7 +61,10 @@ test('technical details and downloads stay in the coach immediately above naviga
   }
   await page.getByRole('button', { name: '다음' }).click();
   await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
-  await expect(page.getByRole('link', { name: /GPTers/ })).toContainText('GPTers · 2026-07-16 확인');
+  const source = page.locator('[data-guide-content] details').filter({ hasText: 'GPTers · 2026-07-16 확인' });
+  await expect(page.getByRole('link', { name: /GPTers/ })).toBeVisible();
+  await source.locator('summary').click();
+  await expect(source.getByText('GPTers · 2026-07-16 확인')).toBeVisible();
   await expect(page.locator('[data-visual] a')).toHaveCount(0);
 });
 
@@ -80,10 +82,12 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.getByRole('button', { name: '다음' }).click();
     await expect(page.getByRole('heading', { name: '선택 실습. 블로그 글 채점하고 고치기' })).toBeVisible();
     await expect(page.getByText('비교할 만한 기존 글 세 개가 없으면 이 실습은 건너뛰고 회고로 넘어가도 돼요.', { exact: false })).toBeVisible();
-    await expect(page.getByRole('link', { name: /참고 원문/ })).toContainText('100 School · 2026-07-27 확인');
+    await expect(page.getByRole('link', { name: /참고 원문/ })).toBeVisible();
+    await page.locator('[data-guide-content] details').filter({ hasText: '100 School' }).locator('summary').click();
+    await expect(page.getByText('100 School · 2026-07-27 확인')).toBeVisible();
     await expect(page.locator('[data-progress-label]')).toHaveText('10 / 11');
 
-    await page.getByRole('button', { name: '복사하기' }).click();
+    await page.getByRole('button', { name: '프롬프트 복사' }).click();
     await expect(page.getByRole('button', { name: '복사했어요' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('잘된 블로그 글 3개');
 
@@ -101,7 +105,7 @@ test('invalid saved positions recover and Day 20 completion remains deduplicated
   });
   await page.goto('/tutorials/day-07/');
   await expect(page.locator('[data-title]')).not.toBeEmpty();
-  await expect(page.locator('[data-progress-label]')).toContainText('1 /');
+  await expect(page.locator('[data-progress-label]')).toHaveText('1');
 
   await page.goto('/tutorials/day-20/');
   await expect(page.getByRole('heading', { name: '오늘의 회고' })).toBeVisible();
@@ -125,7 +129,6 @@ for (const app of ['codex', 'claude']) {
       const position = () => page.evaluate(key => JSON.parse(localStorage.getItem('ainight.position') ?? '{}')[key], `1.${app}`);
       const next = page.locator('[data-next]');
       await next.click();
-      await next.click();
       await expect.poll(position).toBe(`d01-${app}-download`);
       const imageButton = page.locator('[data-image-open]');
       await expect(imageButton).toBeVisible();
@@ -135,7 +138,9 @@ for (const app of ['codex', 'claude']) {
       await dialog.getByRole('button', { name: '참고 화면 닫기' }).click();
       await expect(dialog).toBeHidden();
       await expect(imageButton).toBeFocused();
-      for (let step = 0; step < 3; step += 1) await next.click();
+      await page.getByRole('button', { name: '이미 설치했어요' }).click();
+      await expect.poll(position).toBe('d01-app-check');
+      await next.click();
       await expect.poll(position).toBe(`d01-folder-${os}`);
       await next.click();
       await next.click();
@@ -177,14 +182,14 @@ test('changing the environment keeps a valid current step and recovers from an e
   const next = page.locator('[data-next]');
   const position = () => page.evaluate(() => JSON.parse(localStorage.getItem('ainight.position') ?? '{}')['1.codex']);
   await next.click();
-  await expect.poll(position).toBe('d01-prep');
+  await expect.poll(position).toBe('d01-codex-download');
   await page.getByRole('button', { name: '환경 변경' }).click();
   await page.getByRole('radio', { name: 'Windows' }).check();
   await page.getByRole('button', { name: '변경 저장' }).click();
-  await expect.poll(position).toBe('d01-prep');
+  await expect.poll(position).toBe('d01-codex-download');
   await page.reload();
-  await expect.poll(position).toBe('d01-prep');
-  for (let step = 0; step < 4; step += 1) await next.click();
+  await expect.poll(position).toBe('d01-codex-download');
+  for (let step = 0; step < 2; step += 1) await next.click();
   await expect.poll(position).toBe('d01-folder-windows');
   await page.getByRole('button', { name: '환경 변경' }).click();
   await page.getByRole('radio', { name: 'macOS' }).check();
@@ -204,7 +209,7 @@ test('a saved mid-lesson position reopens from home in the same browser only', a
   await first.getByRole('radio', { name: /Codex/ }).check();
   await first.getByRole('radio', { name: 'macOS' }).check();
   await first.locator('[data-start]').click();
-  for (let step = 0; step < 5; step += 1) await first.locator('[data-next]').click();
+  for (let step = 0; step < 3; step += 1) await first.locator('[data-next]').click();
   await expect(first.locator('[data-visual]')).toHaveAttribute('data-view', 'WORKBENCH');
   const title = await first.locator('[data-title]').textContent();
   await first.close();
@@ -225,3 +230,130 @@ test('a saved mid-lesson position reopens from home in the same browser only', a
   await expect(newPage.locator('[data-next-link]')).toHaveText('1일차 시작하기');
   await fresh.close();
 });
+
+test.describe('copying a folded prompt', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ainight.version', '5');
+      localStorage.setItem('ainight.app', 'codex');
+      localStorage.setItem('ainight.os', 'macos');
+      localStorage.setItem('ainight.position', JSON.stringify({ '1.codex': 'd01-first-prompt' }));
+    });
+    await page.goto('/tutorials/day-01/');
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', 'd01-first-prompt');
+  });
+
+  test('a collapsed card shows replacements and copies the full original', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const card = page.locator('[data-visual] .visual-prompt');
+    await expect(card.getByText('AI 앱에 붙여넣을 프롬프트')).toBeVisible();
+    await expect(card.getByText('[내가 하는 일]', { exact: false }).first()).toBeVisible();
+    await expect(card.locator('pre')).toBeHidden();
+    await card.getByRole('button', { name: '프롬프트 복사' }).click();
+    await expect(card.locator('[data-copy-feedback]')).toContainText('복사했어요');
+    const original = await page.locator('[data-one-action]').evaluate(root =>
+      JSON.parse(root.getAttribute('data-pages')!).find((step: { id: string }) => step.id === 'd01-first-prompt').prompt);
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(original);
+    const summary = card.locator('summary');
+    await summary.focus();
+    await summary.press('Enter');
+    await expect(card.locator('pre')).toHaveText(original);
+    await summary.press('Enter');
+    await expect(card.locator('pre')).toBeHidden();
+    await expect(summary).toBeFocused();
+  });
+
+  test('clipboard refusal reveals and selects the full prompt for manual copying', async ({ page }) => {
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+    }));
+    await page.locator('[data-copy]').click();
+    await expect(page.locator('[data-copy-feedback]')).toContainText('직접');
+    const prompt = page.locator('.visual-prompt code');
+    await expect(prompt).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(await prompt.textContent());
+  });
+
+  test('a late clipboard response cannot change a different step', async ({ page }) => {
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => new Promise<void>(resolve => { (window as any).finishCopy = resolve; }) },
+    }));
+    await page.locator('[data-copy]').click();
+    await page.locator('[data-prev]').click();
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', 'd01-codex-open-folder');
+    await page.evaluate(() => (window as any).finishCopy());
+    await expect(page.locator('[data-copy]')).toHaveText('프롬프트 복사');
+    await expect(page.locator('[data-copy-feedback]')).not.toHaveAttribute('data-state', /success|error/);
+    await expect(page.locator('[data-status]')).not.toContainText('복사');
+  });
+});
+
+for (const [day, id] of [[7, 'd07-start'], [12, 'd12-prep-audio'], [13, 'd13-start'], [15, 'd15-06'], [18, 'd18-action-01']] as const) {
+  test(`Day ${day} can be revisited after skipping without completing it`, async ({ page }) => {
+    await page.goto('/tutorials/');
+    await page.evaluate(({ day, id }) => {
+      localStorage.setItem('ainight.version', '5');
+      localStorage.setItem('ainight.app', 'codex');
+      localStorage.setItem('ainight.os', 'macos');
+      localStorage.setItem('ainight.done', '[1,3]');
+      localStorage.setItem('ainight.position', JSON.stringify({ [day + '.codex']: id, [day + '.common']: id }));
+    }, { day, id });
+    const path = (n: number) => `/tutorials/day-${String(n).padStart(2, '0')}/`;
+    await page.goto(path(day));
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', id);
+    const skip = page.locator('[data-skip]');
+    if (day === 15) {
+      await expect(skip).toBeHidden();
+      await page.getByText('새 자료가 있을 때만 실행하는 경우', { exact: true }).click();
+    }
+    await expect(skip).toHaveAttribute('href', path(day + 1));
+    await skip.click();
+    await expect(page.locator('[data-one-action]')).toHaveAttribute('data-day', String(day + 1));
+    if (day === 12) {
+      await page.locator('[data-skip]').click();
+      await expect(page.locator('[data-one-action]')).toHaveAttribute('data-day', '14');
+      await page.goBack();
+    }
+    await page.goBack();
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', id);
+    await expect(page.locator('[data-next]')).toBeEnabled();
+    expect(await page.evaluate(() => localStorage.getItem('ainight.done'))).toBe('[1,3]');
+  });
+}
+
+test('a workbook introduction explains the outcome once before expanding its outline', async ({ page }) => {
+  await page.goto('/tutorials/day-12/');
+  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', 'd12-start');
+  const description = await page.locator('[data-description]').innerText();
+  expect(description).toContain('클로바노트');
+  expect((await page.locator('[data-lesson-body]').innerText()).split(description)).toHaveLength(2);
+  await expect(page.locator('.visual-focus summary')).toHaveText('전체 목차 보기');
+  await expect(page.locator('[data-timeline]')).toBeHidden();
+  await page.locator('.visual-focus summary').click();
+  await expect(page.locator('[data-timeline]')).toBeVisible();
+  await page.locator('[data-next]').click();
+  await expect(page.locator('[data-title]')).toHaveText('내 회의 녹음 파일 준비하기');
+  await expect(page.locator('[data-action]')).toBeHidden();
+});
+
+for (const [day, total] of [['05', 12], ['07', 7]] as const) {
+  test(`Day ${day} shows a total only once the branch is known`, async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ainight.app', 'claude');
+      localStorage.setItem('ainight.os', 'macos');
+    });
+    await page.goto(`/tutorials/day-${day}/`);
+    const counter = page.locator('[data-progress-label]');
+    const bar = page.locator('[data-progress]');
+    await expect(counter).toHaveText('1');
+    await expect(bar).not.toHaveAttribute('aria-valuenow');
+    await page.locator('[data-next]').click();
+    await expect(counter).toHaveText('2');
+    await page.locator('[data-guide-content] input[type="radio"]').first().check();
+    await expect(counter).toHaveText(`2 / ${total}`);
+    await expect(bar).toHaveAttribute('aria-valuemax', String(total));
+    await expect(bar).toHaveAttribute('aria-valuenow', '2');
+    await page.reload();
+    await expect(counter).toHaveText(`2 / ${total}`);
+  });
+}

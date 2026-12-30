@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Mac Finder에서 ai-study 폴더 만들기 · 설명용 도해</title>
+  <desc id="desc">문서에서 파일 메뉴의 새 폴더를 선택해요. 이름을 ai-study로 바꾸고 Return을 누르면 문서 안에 ai-study가 보여요.</desc>
+  <rect width="640" height="420" rx="22" fill="#edf3fb"/>
+  <g fill="#142d47" font-family="system-ui, sans-serif" font-size="26">
+    <text x="28" y="47" font-weight="700">Mac · Finder</text>
+    <text x="612" y="46" text-anchor="end" font-size="23" fill="#48627c">설명용 도해</text>
+    <rect x="26" y="72" width="588" height="320" rx="16" fill="white" stroke="#bfd0e1" stroke-width="2"/>
+    <path d="M26 130H614M196 130V392" stroke="#d6e3ef" stroke-width="2"/>
+    <text x="52" y="110" font-weight="700">Finder</text>
+    <rect x="216" y="78" width="130" height="52" rx="10" fill="#1e61b8"/>
+    <text x="281" y="113" text-anchor="middle" fill="#fff">파일</text>
+    <rect x="38" y="152" width="144" height="62" rx="11" fill="#d8edff"/>
+    <text x="110" y="193" text-anchor="middle" font-weight="700">문서</text>
+    <rect x="216" y="130" width="214" height="90" rx="12" fill="#f1f5fa" stroke="#b5c9de" stroke-width="2"/>
+    <rect x="225" y="145" width="196" height="60" rx="8" fill="#1e61b8"/>
+    <text x="323" y="185" text-anchor="middle" fill="#fff" font-weight="700">새로운 폴더</text>
+    <path d="M323 230v28m-11-11 11 11 11-11" fill="none" stroke="#1e61b8" stroke-width="5" stroke-linecap="round"/>
+    <rect x="223" y="278" width="363" height="88" rx="12" fill="#e8f5fe"/>
+    <path d="M246 346v-49h32l9 10h35v39z" fill="#2d84c9"/>
+    <path d="M246 316h76v30h-76z" fill="#61c4f5"/>
+    <text x="341" y="331" font-size="30" font-weight="700">ai-study</text>
+    <path d="M528 321l10 10 21-23" fill="none" stroke="#08755c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,12 +1,12 @@
 ---
-import { courseVersion, type OneActionTutorialDay } from '../data/course';
+import { courseVersion, dayPath, type OneActionTutorialDay } from '../data/course';
 import { CONTACT_MAILTO, INSTAGRAM_DM } from '../lib/contact-channels';
 import '../styles/tutorial-lesson.css';
 const { item } = Astro.props as { item: OneActionTutorialDay };
 const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, ...page }) => page);
 ---
 
-<main class="one-action" data-one-action data-day={item.day} data-day-title={item.title} data-outcome={item.outcome} data-course-version={courseVersion} data-pages={JSON.stringify(clientPages)} data-storage={JSON.stringify({ version: 'ainight.version', done: 'ainight.done', position: 'ainight.position', last: 'ainight.last', app: 'ainight.app', os: 'ainight.os', draft: 'ainight.draft' })}>
+<main class="one-action" data-one-action data-day={item.day} data-next-day={dayPath(item.day + 1)} data-day-title={item.title} data-outcome={item.outcome} data-course-version={courseVersion} data-pages={JSON.stringify(clientPages)} data-storage={JSON.stringify({ version: 'ainight.version', done: 'ainight.done', position: 'ainight.position', last: 'ainight.last', app: 'ainight.app', os: 'ainight.os', draft: 'ainight.draft' })}>
   <section class="one-action__preflight" data-preflight hidden aria-labelledby="app-choice-title">
     <header class="one-action__header one-action__preflight-header">
       <a href="/" class="one-action__brand" aria-label="AI 야학 홈"><img src="/favicon.svg" alt="" width="42" height="42" /></a>
@@ -51,24 +51,27 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
         <a href="/tutorials/" class="one-action__back">수업 목록</a>
         <button type="button" class="one-action__environment" data-environment-edit>환경 변경</button>
       </header>
-      <div class="one-action__guide" data-guide>
-        <p class="one-action__eyebrow">지금 할 일 <span aria-hidden="true">/</span> <span data-step-number>01</span></p>
-        <h1 tabindex="-1" data-title></h1>
-        <p data-description></p>
-        <strong data-action></strong>
-        <div data-guide-content></div>
-        <p class="one-action__persistence-warning" data-persistence-warning hidden role="status">진도를 저장할 수 없어요. 수업은 계속 들을 수 있어요.</p>
-        <p class="one-action__status" data-status role="status" aria-live="polite"></p>
+      <div class="one-action__body" data-lesson-body tabindex="0" role="region" aria-label="실습 내용">
+        <div class="one-action__guide" data-guide>
+          <p class="one-action__eyebrow">지금 할 일 <span aria-hidden="true">/</span> <span data-step-number>01</span></p>
+          <h1 tabindex="-1" data-title></h1>
+          <p data-description></p>
+          <strong data-action></strong>
+          <div data-guide-content></div>
+          <div data-support-details></div>
+          <p class="one-action__persistence-warning" data-persistence-warning hidden role="status">진도를 저장할 수 없어요. 수업은 계속 들을 수 있어요.</p>
+          <p class="one-action__status" data-status role="status" aria-live="polite"></p>
+        </div>
+        <section class="one-action__visual" data-visual aria-label="참고 화면"></section>
+        <div data-completion></div>
       </div>
-      <section class="one-action__visual" data-visual aria-label="참고 화면"></section>
       <div class="one-action__support" data-support>
-        <div data-support-details></div>
         <footer class="one-action__actions">
           <div class="one-action__progress" role="progressbar" aria-label="현재 수업 단계" aria-valuemin="1" data-progress>
-            <span class="one-action__progress-count"><span data-progress-label>1 / {item.pages.length}</span> 단계</span>
+            <span class="one-action__progress-count"><span data-progress-label>1</span><span> 단계</span></span>
             <span class="one-action__progress-segments" data-progress-segments aria-hidden="true"></span>
           </div>
-          <button type="button" class="one-action__help" data-help>도움이 필요해요</button>
+          <button type="button" class="one-action__help" data-help aria-label="도움이 필요해요">도움<span>이 필요해요</span></button>
           <button type="button" data-prev>이전</button>
           <button type="button" data-next>다음</button>
         </footer>
@@ -99,6 +102,7 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
 
 <script>
   // @ts-nocheck
+  import type { OneActionPage } from '../data/course';
   import { markTutorialComplete, persistenceFailureMessage, readTutorialPosition, runCourseMigrations, saveTutorialPosition } from '../lib/tutorial-progress';
   const root = document.querySelector('[data-one-action]');
   const pages = JSON.parse(root?.getAttribute('data-pages') || '[]');
@@ -144,30 +148,83 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
   const updateStart = () => { if (start) start.disabled = !(app && os); };
   const selectedCount = (value) => Array.isArray(value) ? value.length : value ? 1 : 0;
   const controlsComplete = (page) => (page.controls || []).every((control) => { const count = selectedCount(values()[control.id]); return !(control.required && !count) && !(control.exact !== undefined && count !== control.exact) && !(control.min !== undefined && count < control.min) && !(control.max !== undefined && count > control.max); });
-  const highlighted = (text, tokens) => {
-    const placeholders = tokens?.length ? tokens : [...new Set(text.match(/\[[^\]\n]+\]/g) || [])].filter(token => token !== '[확인 필요]');
-    return placeholders.reduce((html, token) => html.replaceAll(esc(token), `<mark>${esc(token)}</mark>`), esc(text));
-  };
+  const replacements = (text, tokens) => tokens?.length ? tokens : [...new Set(text.match(/\[[^\]\n]+\]/g) || [])].filter(token => token !== '[확인 필요]');
+  const highlighted = (text, placeholders) => placeholders.reduce((html, token) => html.replaceAll(esc(token), `<mark>${esc(token)}</mark>`), esc(text));
   const controlHtml = (control, current) => {
     const name = `control-${esc(control.id)}`;
     if (control.type === 'text') return `<label class="guide-field"><span>${esc(control.label)}</span><textarea data-control="${esc(control.id)}" rows="3">${esc(current || '')}</textarea></label>`;
     const type = control.type === 'radio' ? 'radio' : 'checkbox'; const selected = Array.isArray(current) ? current : [current];
     return `<fieldset class="guide-choice"><legend>${esc(control.label)}</legend>${(control.options || []).map((option) => `<label><input data-control="${esc(control.id)}" type="${type}" name="${name}" value="${esc(option.value)}" ${selected.includes(option.value) ? 'checked' : ''}><strong>${esc(option.label)}</strong>${option.description ? `<span>${esc(option.description)}</span>` : ''}</label>`).join('')}</fieldset>`;
   };
-  const promptVisual = (page) => page.prompt ? `<div class="visual-prompt"><pre><code>${highlighted(page.prompt, page.highlightTokens)}</code></pre></div>` : '';
+  const promptVisual = (page: OneActionPage): string => {
+    if (!page.prompt) return '';
+    const tokens = replacements(page.prompt, page.highlightTokens);
+    const fullText = `<pre><code>${highlighted(page.prompt, tokens)}</code></pre>`;
+    const fold = page.prompt.length > 120 || page.prompt.split('\n').length > 4 || page.image || page.images?.length;
+    const body = fold
+      ? `<details><summary>프롬프트 전체 보기</summary>${fullText}</details>`
+      : fullText;
+    const editLabel = page.id === 'd01-first-prompt' ? '파일 없이 진행할 때만 바꿀 부분' : '붙여넣은 뒤 바꿀 부분';
+    const edits = tokens.length
+      ? `<p>${editLabel} ${tokens.map(token => `<mark>${esc(token)}</mark>`).join(' ')}</p>`
+      : '';
+    return `<div class="visual-prompt">
+      <strong>AI 앱에 붙여넣을 프롬프트</strong>
+      <button type="button" class="one-action__primary" data-copy aria-describedby="copy-feedback">프롬프트 복사</button>
+      <p id="copy-feedback" class="guide-copy__feedback" data-copy-feedback role="status">AI 앱 창으로 이동해 ⌘+V(Mac)나 Ctrl+V(Windows)로 붙여넣으세요.</p>
+      ${edits}
+      ${body}
+    </div>`;
+  };
+  const copyPrompt = async (button, page) => {
+    const card = button.closest('.visual-prompt');
+    const feedback = card.querySelector('[data-copy-feedback]');
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    button.setAttribute('aria-disabled', 'true');
+    try {
+      await navigator.clipboard.writeText(page.prompt);
+      if (!button.isConnected) return;
+      button.textContent = '복사했어요';
+      feedback.dataset.state = 'success';
+      feedback.textContent = '복사했어요. AI 앱 창으로 이동해 ⌘+V(Mac)나 Ctrl+V(Windows)로 붙여넣으세요.';
+    } catch {
+      if (!button.isConnected) return;
+      button.textContent = '다시 복사하기';
+      feedback.dataset.state = 'error';
+      feedback.textContent = '복사하지 못했어요. 아래 글을 직접 복사해 주세요.';
+      const details = card.querySelector('details');
+      if (details) details.open = true;
+      window.getSelection()?.selectAllChildren(card.querySelector('code'));
+    } finally {
+      button.removeAttribute('aria-disabled');
+    }
+  };
   const imagesVisual = (images) => images?.length ? `<div class="visual-images">${images.map((image, imageIndex) => `<figure class="visual-image"><button type="button" data-image-open data-image-src="${esc(image.src)}" data-image-alt="${esc(image.alt)}" aria-label="참고 화면 ${imageIndex + 1} 크게 보기: ${esc(image.alt)}"><img src="${esc(image.src)}" alt="${esc(image.alt)}"><span class="visual-image__zoom" aria-hidden="true">원본 크게 보기 ↗</span></button></figure>`).join('')}</div>` : '';
-  const guideLinks = (page) => `${page.prompt ? '<div class="guide-copy"><button type="button" class="one-action__primary" data-copy aria-describedby="copy-feedback">복사하기</button><p id="copy-feedback" class="guide-copy__feedback" data-copy-feedback role="status" aria-live="polite" hidden></p></div>' : ''}${page.officialLinks?.length ? `<div class="guide-links" aria-label="공식 링크">${page.officialLinks.map((link) => `<a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer"><strong>${esc(link.label)} <span aria-label="새 창">↗</span></strong><span>${esc(link.publisher)} · ${esc(link.verifiedAt)} 확인</span><small>${esc(link.accessNote)}</small></a>`).join('')}</div>` : ''}${page.downloadLinks?.length ? `<div class="guide-downloads" aria-label="자료 다운로드">${page.downloadLinks.map((link) => `<a href="${esc(link.href)}" download>${esc(link.label)} 다운로드</a>`).join('')}</div>` : ''}`;
+  const guideLinks = (page) => {
+    const links = page.officialLinks || [];
+    const official = links.length ? `<div class="guide-links" aria-label="공식 링크">${links.map((link) => `
+      <a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer"><strong>${esc(link.label)} <span aria-label="새 창">↗</span></strong><small>${esc(link.accessNote)}</small></a>
+    `).join('')}</div>
+    <details class="guide-details"><summary>출처와 확인일</summary>${links.map(link => `<p>${esc(link.label)}<br>${esc(link.publisher)} · ${esc(link.verifiedAt)} 확인</p>`).join('')}</details>` : '';
+    if (!page.skipLabel) return official;
+    const skip = `<a class="guide-skip" data-skip href="${esc(root.dataset.nextDay)}">${esc(page.skipLabel)}</a>`;
+    const option = day === 15
+      ? `<details class="guide-details"><summary>새 자료가 있을 때만 실행하는 경우</summary>${skip}</details>`
+      : skip;
+    return official + option;
+  };
   const visualHtml = (page) => {
-    if (page.id === 'd01-folder-macos') return `<figure class="visual-folder">
-      <svg viewBox="0 0 280 192" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
-        <path d="M22 141V42h76l19 20h126v20M22 157l28-74h219l-27 74H22Z"/>
-        <path d="M69 117h65m-70 15h37M130 42l-12-20m49 19V1m-20 20h40m24 24 21-21" stroke-width="2.75"/>
-      </svg>
-      <figcaption>ai-study</figcaption>
-    </figure>`;
-    if (page.view === 'FOCUS') return page.subtitle || page.flow?.length || page.outcome ? `<div class="visual-focus">${page.subtitle ? `<p>${esc(page.subtitle)}</p>` : ''}${page.flow?.length ? `<ol class="visual-timeline" data-timeline>${page.flow.map((part, partIndex) => `<li><span aria-hidden="true">${String(partIndex + 1).padStart(2, '0')}</span>${esc(part)}</li>`).join('')}</ol>` : ''}${page.outcome ? `<strong>결과물: ${esc(page.outcome)}</strong>` : ''}</div>` : '';
+    if (page.view === 'FOCUS') {
+      const subtitle = page.subtitle !== page.description ? page.subtitle : '';
+      const outcome = page.outcome !== page.description && page.outcome !== subtitle ? page.outcome : '';
+      if (!subtitle && !page.flow?.length && !outcome) return '';
+      const timeline = page.flow?.length ? `<ol class="visual-timeline" data-timeline>${page.flow.map((part, i) => `<li><span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(part)}</li>`).join('')}</ol>` : '';
+      const preview = page.flow?.length > 3 && page.flow[0] !== page.description ? `<p>먼저 할 일 · ${esc(page.flow[0])}</p>` : '';
+      const flow = page.flow?.length > 3 ? `${preview}<details><summary>전체 목차 보기</summary>${timeline}</details>` : timeline;
+      return `<div class="visual-focus">${subtitle ? `<p>${esc(subtitle)}</p>` : ''}${flow}${outcome ? `<strong>결과물: ${esc(outcome)}</strong>` : ''}</div>`;
+    }
     if (page.view === 'COMPARISON') return page.comparison?.length ? `<div class="visual-comparison">${page.comparison.map((part) => `<section><strong>${esc(part.label)}</strong><p>${esc(part.content)}</p></section>`).join('')}</div>` : '';
-    return `${imagesVisual(page.images || (page.image ? [page.image] : []))}${promptVisual(page)}`;
+    return `${promptVisual(page)}${imagesVisual(page.images || (page.image ? [page.image] : []))}`;
   };
   const supportHtml = (page) => page.technicalDetails?.length ? `<details class="guide-details"><summary>화면이 다르게 보이나요?</summary>${page.technicalDetails.map((detail) => `<section><strong>${esc(detail.title)}</strong><p>${esc(detail.body)}</p></section>`).join('')}</details>` : '';
   const report = (message, alert = false) => { const status = root.querySelector('[data-status]'); status.textContent = message; status.setAttribute('role', alert ? 'alert' : 'status'); };
@@ -201,19 +258,71 @@ const clientPages = item.pages.map(({ source: _source, authorNote: _authorNote, 
     const guide = root.querySelector('[data-guide-content]'), visual = root.querySelector('[data-visual]'), support = root.querySelector('[data-support-details]'), state = values();
     const controls = (page.controls || []).map((control) => controlHtml(control, state[control.id])).join('');
     const supporting = page.supporting && page.supporting !== page.description && page.supporting !== page.action ? `<p class="guide-supporting">${esc(page.supporting)}</p>` : '';
-    const completion = index === visible.length - 1 ? `<section class="lesson-completion" aria-labelledby="completion-title"><p class="one-action__eyebrow">수업 마무리</p><h2 id="completion-title">결과를 직접 확인해요</h2><ul><li>${esc(lessonOutcome)}</li><li>AI 앱에서 오늘 만든 결과를 직접 확인했어요.</li><li>다음에 다시 찾을 위치를 알고 있어요.</li></ul><p>확인을 마쳤다면 아래 버튼을 눌러 수업을 완료해요.</p></section>` : '';
-    guide.innerHTML = `${page.view === 'WORKBOOK' ? '<p class="guide-note">내 말로 회고를 작성하세요. AI가 대신 쓰거나 평가하지 않아요.</p>' : ''}${supporting}${controls}${completion}`;
+    const completion = index === visible.length - 1 ? `<section class="lesson-completion" aria-labelledby="completion-title"><h2 id="completion-title">수업 완료 전에 확인해요</h2><p>${esc(lessonOutcome)}</p><p>AI 앱에서 결과를 직접 확인하고, 다음에 다시 찾을 위치를 기억해 두세요.</p></section>` : '';
+    const jumpIndex = page.jump ? visible.findIndex(step => step.id === page.jump.targetId) : -1;
+    const shortcut = jumpIndex >= 0 ? `<button class="guide-jump" type="button" data-jump>${esc(page.jump.label)}</button>` : '';
+    guide.innerHTML = `${page.view === 'WORKBOOK' ? '<p class="guide-note">내 말로 회고를 작성하세요. AI가 대신 쓰거나 평가하지 않아요.</p>' : ''}${guideLinks(page)}${shortcut}${supporting}${controls}`;
+    root.querySelector('[data-completion]').innerHTML = completion;
+    guide.querySelector('[data-jump]')?.addEventListener('click', () => {
+      index = jumpIndex;
+      render(true);
+    });
     const visualContent = visualHtml(page);
     visual.dataset.view = page.view;
     visual.hidden = !visualContent;
     visual.innerHTML = visualContent;
-    support.innerHTML = `${guideLinks(page)}${supportHtml(page)}`;
+    support.innerHTML = supportHtml(page);
     guide.querySelectorAll('[data-control]').forEach((input) => input.addEventListener('input', () => { const control = page.controls.find((item) => item.id === input.dataset.control); const value = control.type === 'checkbox' ? [...guide.querySelectorAll(`[data-control="${CSS.escape(control.id)}"]:checked`)].map((item) => item.value) : input.value; saveValue(control, value); if (page.kind === 'CHOICE') { const currentId = page.id; visible = getVisible(); index = Math.max(0, visible.findIndex((item) => item.id === currentId)); render(); guide.querySelector(`[data-control="${CSS.escape(control.id)}"][value="${CSS.escape(input.value)}"]`)?.focus(); return; } updateNext(page); }));
-    support.querySelector('[data-copy]')?.addEventListener('click', async (event) => { const button = event.currentTarget; const feedback = support.querySelector('[data-copy-feedback]'); try { await navigator.clipboard.writeText(page.prompt || ''); button.textContent = '복사했어요'; feedback.textContent = '복사했어요. AI 앱에 붙여 넣고 실행해 보세요.'; feedback.hidden = false; feedback.dataset.state = 'success'; report('요청문을 복사했어요.'); } catch { button.textContent = '다시 복사하기'; feedback.textContent = '복사하지 못했어요. 요청문을 직접 선택해 복사하세요.'; feedback.hidden = false; feedback.dataset.state = 'error'; report('복사하지 못했어요. 직접 선택해 복사하세요.', true); } });
+    visual.querySelector('[data-copy]')?.addEventListener('click', (event) => copyPrompt(event.currentTarget, page));
     visual.querySelectorAll('[data-image-open]').forEach((trigger) => trigger.addEventListener('click', () => openImage(trigger)));
-    visual.querySelectorAll('img').forEach((image) => image.addEventListener('error', () => { image.closest('figure')?.remove(); if (!visual.querySelector('.visual-image, .visual-prompt, .visual-focus, .visual-comparison, .visual-folder')) visual.hidden = true; report('참고 화면을 불러오지 못했어요.', true); }));
+    visual.querySelectorAll('img').forEach((image) => image.addEventListener('error', () => { image.closest('figure')?.remove(); if (!visual.querySelector('.visual-image, .visual-prompt, .visual-focus, .visual-comparison')) visual.hidden = true; report('참고 화면을 불러오지 못했어요.', true); }));
   };
-  const render = (focus = false) => { const page = visible[index]; if (!page) { root.querySelector('[data-guide-content]').innerHTML = '<div class="guide-recovery"><h2>수업 화면을 열 수 없어요.</h2><a href="/tutorials/">수업 목록으로</a></div>'; root.querySelector('[data-visual]').innerHTML = ''; root.querySelector('[data-visual]').hidden = true; report('수업 화면을 다시 불러오지 못했어요.', true); return; } root.querySelector('[data-title]').textContent = page.title; root.querySelector('[data-description]').textContent = page.description; root.querySelector('[data-action]').textContent = page.action || ''; root.querySelector('[data-step-number]').textContent = String(index + 1).padStart(2, '0'); root.querySelector('[data-progress-label]').textContent = `${index + 1} / ${visible.length}`; root.querySelector('[data-progress-segments]').innerHTML = visible.map((_, step) => `<span${step <= index ? ' class="is-reached"' : ''}></span>`).join(''); const progress = root.querySelector('[data-progress]'); progress.setAttribute('aria-valuemax', String(visible.length)); progress.setAttribute('aria-valuenow', String(index + 1)); root.querySelector('[data-prev]').disabled = index === 0; root.querySelector('[data-next]').textContent = index === visible.length - 1 ? '결과를 확인하고 수업 완료' : '다음'; renderContent(page); updateNext(page); if (!saveTutorialPosition(local, { day, app: positionApp(), stepId: page.id })) noteStorageFailure(); if (focus) { window.scrollTo(0, 0); root.querySelector('[data-title]').focus(); } };
+  const renderProgress = () => {
+    const pending = pages.some(page => page.visibleWhen && !choiceValue(page.visibleWhen.choiceKey));
+    const progress = root.querySelector('[data-progress]');
+    const segments = root.querySelector('[data-progress-segments]');
+    const current = String(index + 1);
+    root.querySelector('[data-progress-label]').textContent = pending ? current : `${current} / ${visible.length}`;
+    if (pending) {
+      segments.replaceChildren();
+      progress.removeAttribute('aria-valuemax');
+      progress.removeAttribute('aria-valuenow');
+      progress.setAttribute('aria-label', `현재 ${current}단계, 선택 후 전체 단계 수가 표시돼요`);
+      return;
+    }
+    progress.setAttribute('aria-label', '현재 수업 단계');
+    progress.setAttribute('aria-valuemax', String(visible.length));
+    progress.setAttribute('aria-valuenow', current);
+    segments.innerHTML = visible.map((_, step) => `<span${step <= index ? ' class="is-reached"' : ''}></span>`).join('');
+  };
+  const render = (focus = false) => {
+    const page = visible[index];
+    if (!page) {
+      root.querySelector('[data-guide-content]').innerHTML = '<div class="guide-recovery"><h2>수업 화면을 열 수 없어요.</h2><a href="/tutorials/">수업 목록으로</a></div>';
+      root.querySelector('[data-visual]').innerHTML = '';
+      root.querySelector('[data-visual]').hidden = true;
+      report('수업 화면을 다시 불러오지 못했어요.', true);
+      return;
+    }
+    lesson.dataset.stepId = page.id;
+    root.querySelector('[data-lesson-body]').scrollTop = 0;
+    root.querySelector('[data-title]').textContent = page.title;
+    root.querySelector('[data-description]').textContent = page.description;
+    const action = root.querySelector('[data-action]');
+    action.hidden = !page.action || page.action === page.title || page.action === page.description;
+    action.textContent = action.hidden ? '' : page.action;
+    root.querySelector('[data-step-number]').textContent = String(index + 1).padStart(2, '0');
+    renderProgress();
+    root.querySelector('[data-prev]').disabled = index === 0;
+    root.querySelector('[data-next]').textContent = index === visible.length - 1 ? '결과를 확인하고 수업 완료' : '다음';
+    renderContent(page);
+    updateNext(page);
+    if (!saveTutorialPosition(local, { day, app: positionApp(), stepId: page.id })) noteStorageFailure();
+    if (focus) {
+      window.scrollTo(0, 0);
+      root.querySelector('[data-title]').focus({ preventScroll: true });
+    }
+  };
   const begin = (focus = false) => { if (hasAppTracks && (!app || !os)) return; try { if (app) local.setItem(keys.app, app); if (os === 'macos' || os === 'windows') local.setItem(keys.os, os); if (!runCourseMigrations(local)) noteStorageFailure(); } catch { noteStorageFailure(); } visible = getVisible(); const saved = readTutorialPosition(local, day, positionApp()); const stableIndex = pendingStepId ? visible.findIndex((page) => page.id === pendingStepId) : -1; const savedIndex = visible.findIndex((page) => page.id === saved); index = restartRequested ? 0 : stableIndex >= 0 ? stableIndex : Math.max(0, savedIndex); if (restartRequested) { const url = new URL(window.location.href); url.searchParams.delete('restart'); window.history.replaceState(null, '', url); restartRequested = false; } const recovered = editingEnvironment && pendingStepId && stableIndex < 0; pendingStepId = null; editingEnvironment = false; preflight.hidden = true; lesson.hidden = false; render(focus); if (recovered) report('같은 단계를 열 수 없어 바꾼 환경에서 이어갈 수 있는 단계로 이동했어요.'); };
   appInput.forEach((input) => input.addEventListener('change', () => { app = input.value; updateStart(); })); osInput.forEach((input) => input.addEventListener('change', () => { os = input.value; updateStart(); })); start?.addEventListener('click', () => begin(true));
   root.querySelector('[data-environment-edit]')?.addEventListener('click', () => { pendingStepId = pageKey(); editingEnvironment = true; start.textContent = '변경 저장'; preflight.hidden = false; lesson.hidden = true; updateStart(); window.scrollTo(0, 0); (preflight.querySelector('input[name="app"]:checked') || appInput[0])?.focus(); });

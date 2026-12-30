@@ -82,6 +82,8 @@ export interface OneActionPage {
   highlightTokens?: string[];
   image?: { src: string; alt: string };
   images?: { src: string; alt: string }[];
+  skipLabel?: string;
+  jump?: { label: string; targetId: string };
   officialLinks?: {
     label: string;
     href: string;
@@ -90,7 +92,6 @@ export interface OneActionPage {
     accessNote: string;
   }[];
   technicalDetails?: { title: string; body: string }[];
-  downloadLinks?: { label: string; href: string }[];
   supporting?: string | null;
   choices?: { value: string; label: string; description: string }[];
   comparison?: { label: string; content: string }[];

@@ -44,6 +44,7 @@ export type Week2Page = {
   replacementText: string | null;
   supporting: string | null;
   bottomButton: string;
+  skipLabel?: string;
   image?: { src: string; alt: string };
   officialLinks?: {
     label: string;
@@ -867,12 +868,14 @@ const pageOverrides: Record<string, Partial<Week2Page>> = {
     prompt: '먼저 현재 사용할 수 있는 슬라이드·프레젠테이션 도구 이름을 알려줘. 없는 도구 이름을 지어내지 마.\n첨부한 원본 파일을 5장 슬라이드 초안으로 아래 순서에 맞춰 구성해줘.\n1장 제목\n2장 핵심 현황\n3장 문제\n4장 제안\n5장 다음 행동\n원문에 없는 숫자는 ‘확인 필요’로 표시해. 먼저 5장 슬라이드 목차만 보여주고 내 승인 후 제작해줘.',
   },
   'd07-choice-output': {
-    description: '슬라이드와 문서 중 하나를 골라요. 어떤 원본으로 만들지, 누구에게 보여 줄지, 읽은 사람이 어떤 행동을 하길 바라는지도 정해요.',
+    description: '표를 문서로, 문서를 슬라이드로 바꿀 수 있어요. 원하는 결과를 하나 고르세요.',
     action: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]을 한 줄로 적어요.',
     replacementText: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]',
-    supporting: '[5장 슬라이드 또는 Google Docs 문서] / [첨부한 원본 파일] / [받을 사람] / [읽고 나서 할 행동]',
+    supporting: '누구에게 보여 줄지, 읽은 뒤 어떤 행동을 하길 바라는지도 정해요.',
   },
   'd07-start': {
+    description: '내 표나 문서에서 개인정보를 가린 사본 하나를 준비하세요. Google Docs 문서나 슬라이드 5장을 만들고 원본과 비교해요.',
+    skipLabel: '원본 파일이 없어요 · 8일차로',
     flow: ['만들 결과 정하기', '파일 첨부하기', '고른 형식으로 제작하기', '질문에 답하기', '원본과 비교하기'],
   },
   'd08-action-01': {
@@ -939,7 +942,7 @@ const pageOverrides: Record<string, Partial<Week2Page>> = {
     action: '요청문을 보내 검사하고 필요한 부분을 고친 뒤 다시 확인해 달라고 해요.',
   },
   'd10-action-07': {
-    description: '실제로 공개된 주소일 때만 QR 코드를 만들어요. 함께 보낼 짧은 소개 문구도 준비하고, 아직 메시지를 보내지 마세요. 미리보기 주소에는 QR 코드를 만들지 않아요.',
+    description: '실제 공개 주소와 소개 문구를 함께 공유할 수 있어요. 지금은 전송하지 말고 공개 주소로만 QR 코드를 만드세요. 미리보기 주소는 쓰지 마세요.',
     action: 'QR 코드를 휴대폰 카메라로 한 번 읽어요.',
   },
   'd10-start': {

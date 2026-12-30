@@ -18,9 +18,24 @@ test('Day 1 lets a learner select Codex and starts the Week 1 one-action lesson'
   await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
 
   await page.getByRole('button', { name: '다음' }).click();
-  await expect(page.getByRole('heading', { name: '설치 전에 준비해요' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Codex용 ChatGPT 앱을 설치해요' })).toBeVisible();
   await expect(page.locator('[data-title]')).toBeFocused();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('ainight.position'))).toContain('d01-prep');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ainight.position'))).toContain('d01-codex-download');
+  await page.getByText('이미 설치했어요', { exact: true }).click();
+  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', 'd01-app-check');
+  await expect(page.getByText(/비밀번호와 인증번호/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-lesson]')).toHaveAttribute('data-step-id', 'd01-app-check');
+  await expect(page.locator('[data-title]')).toHaveText('앱을 열고 로그인해요');
+  await page.locator('[data-next]').click();
+  const folder = page.getByRole('button', { name: /크게 보기.*Finder/ });
+  await folder.click();
+  const original = page.locator('[data-image-original]');
+  await expect(original).toBeVisible();
+  await expect(original).toHaveAttribute('alt', /Finder.*문서.*새 폴더.*ai-study/);
+  await expect.poll(() => original.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(folder).toBeFocused();
 });
 
 test('tutorial list retains direct routes for all Week 1 days', async ({ page }) => {

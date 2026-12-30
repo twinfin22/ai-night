@@ -64,7 +64,12 @@ export function saveTutorialPosition(
 export function readTutorialPosition(storage: Storage, day: number, app: TutorialApp): string | null {
   if (!isDay(day) || !isApp(app)) return null;
   try {
-    return readPositions(storage)[positionKey(day, app)] ?? null;
+    const stepId = readPositions(storage)[positionKey(day, app)];
+    if (day === 1 && app !== 'common') {
+      if (stepId === 'd01-prep') return `d01-${app}-download`;
+      if (stepId === 'd01-signin') return 'd01-app-check';
+    }
+    return stepId ?? null;
   } catch {
     return null;
   }

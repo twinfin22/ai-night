@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { statSync } from 'node:fs';
 import { courseDays, courseVersion } from '../../src/data/course';
+import manifest from '../../src/data/week1-screenshot-manifest.json';
 
 type OfficialLink = {
   label: string;
@@ -27,6 +29,48 @@ describe('Week 1 one-action course data', () => {
       expect(ids[0]).toBe(`d${String(day.day).padStart(2, '0')}-start`);
       expect(day.pages.some((page) => page.kind === 'START')).toBe(true);
     }
+  });
+
+  it('takes both first-time and returning installers to the same login check', () => {
+    const day = courseDays[0];
+    if (day.experience !== 'one-action') throw new Error('Day 1 must use one-action pages.');
+    expect(day.pages.some(page => page.id === 'd01-prep' || page.id === 'd01-signin')).toBe(false);
+    for (const app of ['codex', 'claude']) {
+      const pages = day.pages.filter(page => !page.track || page.track === app);
+      const download = pages[1];
+      expect(download.id).toBe(`d01-${app}-download`);
+      expect(download.jump).toEqual({ label: '이미 설치했어요', targetId: 'd01-app-check' });
+      expect(download.action).toContain('결제하지');
+      expect(pages[2].id).toBe('d01-app-check');
+      expect(pages[2].description).toContain('로그인');
+      expect(pages[2].supporting).toContain('인증번호');
+    }
+  });
+
+  it('shows the matching OS folder path, menu and completed name in the zoomable image', () => {
+    const day = courseDays[0];
+    if (day.experience !== 'one-action') throw new Error('Day 1 must use one-action pages.');
+    const folders = day.pages.filter(page => page.id.startsWith('d01-folder-'));
+    expect(folders).toHaveLength(2);
+    for (const [platform, tool] of [['macos', 'Finder'], ['windows', '파일 탐색기']]) {
+      const folder = folders.find(page => page.platform === platform)!;
+      const image = folder.image!;
+      expect(image.alt).toContain(tool);
+      expect(image.alt).toMatch(/설명용 도해.*문서.*새 폴더.*ai-study/);
+      expect(statSync(`public${image.src}`).size).toBeGreaterThan(0);
+      expect(manifest.items.find(item => item.pageId === folder.id)).toMatchObject({
+        deploy: image.src, alt: image.alt, platform,
+      });
+    }
+  });
+
+  it('keeps the read-only five-line request and prompts the learner to distinguish facts from guesses', () => {
+    const day = courseDays[0];
+    if (day.experience !== 'one-action') throw new Error('Day 1 must use one-action pages.');
+    const first = day.pages.find(page => page.id === 'd01-first-prompt')!;
+    expect(first.prompt).toContain('5줄');
+    expect(first.prompt).toContain('수정하거나 삭제하지 마');
+    expect(first.description).toMatch(/사실.*추측/);
   });
 
   it('adds the Day 1 safe-practice branch and keeps Day 2 instructions app-scoped', () => {
